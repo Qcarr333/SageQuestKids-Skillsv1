@@ -7,8 +7,12 @@ import { GameTopBar } from '@/components/gaming/shared/GameTopBar';
 import { HandPlacementGuide } from '@/components/gaming/typing-meteor/HandPlacementGuide';
 import { VisualKeyboard } from '@/components/gaming/typing-meteor/VisualKeyboard';
 import { KeyboardCoachDock } from '@/components/gaming/keyboard-coach/KeyboardCoachDock';
+import { SkillsGameRuntimeShell, useSkillsGameRuntime } from '@/components/skills/runtime/SkillsGameRuntimeShell';
+import { SkillsRuntimeDebugPanel } from '@/components/skills/runtime/SkillsRuntimeDebugPanel';
 import { calculateLevelFromXP, getUserGameProgress, saveUserGameProgress } from '@/lib/gaming/progress';
 import { playCompleteSound, playCorrectSound, playTryAgainSound } from '@/lib/gaming/soundEffects';
+import { logSkillPayloadPreview } from '@/lib/skills/runtime/skillsPayloadPreview';
+import type { SkillPayloadPreview } from '@/lib/skills/runtime/skillsRuntimeTypes';
 import { getFarmTask } from './tasks';
 import { FarmGrade } from './types';
 import { RoundSummary } from './RoundSummary';
@@ -16,6 +20,15 @@ import { RoundSummary } from './RoundSummary';
 const GAME_KEY = 'word_builder_farm';
 
 export function WordBuilderFarmGame() {
+  return (
+    <SkillsGameRuntimeShell gameKey={GAME_KEY}>
+      <WordBuilderFarmGameContent />
+    </SkillsGameRuntimeShell>
+  );
+}
+
+function WordBuilderFarmGameContent() {
+  const runtime = useSkillsGameRuntime();
   const [grade, setGrade] = useState<FarmGrade>('2nd');
   const [status, setStatus] = useState<'ready'|'running'|'paused'|'ended'>('ready');
   const [task, setTask] = useState(() => getFarmTask('2nd'));
@@ -27,18 +40,21 @@ export function WordBuilderFarmGame() {
   const [xpEarned, setXpEarned] = useState(0);
   const [tasksDone, setTasksDone] = useState(0);
   const [showKeyboard, setShowKeyboard] = useState(true);
-  const [soundOn, setSoundOn] = useState(true);
-  const [reducedMotion, setReducedMotion] = useState(false);
   const [syncWarning, setSyncWarning] = useState('');
   const [totalXP, setTotalXP] = useState(0);
+  const [lastPreview, setLastPreview] = useState<SkillPayloadPreview | null>(null);
 
   const userId = 'local-user'; // TODO connect to auth profile id
   const accuracy = attempts ? Math.round((correct / attempts) * 100) : 0;
+  const soundOn = runtime.soundEnabled;
+  const reducedMotion = runtime.reducedMotion;
 
   useEffect(() => { setShowKeyboard(grade === 'Kindergarten' || grade === '1st' || grade === '2nd'); }, [grade]);
   useEffect(() => { (async()=>{ const p = await getUserGameProgress(userId, GAME_KEY); if (p) setTotalXP(p.xp); })(); }, []);
 
-  const startRound = () => { setStatus('running'); setTask(getFarmTask(grade)); setInput(''); setAttempts(0); setCorrect(0); setStreak(0); setBestStreak(0); setXpEarned(0); setTasksDone(0); setSyncWarning(''); };
+  const startRound = () => { runtime.beginRound(); setStatus('running'); setTask(getFarmTask(grade)); setInput(''); setAttempts(0); setCorrect(0); setStreak(0); setBestStreak(0); setXpEarned(0); setTasksDone(0); setSyncWarning(''); setLastPreview(null); };
+  const pauseRound = () => { runtime.pauseRound(); setStatus('paused'); };
+  const resumeRound = () => { runtime.resumeRound(); setStatus('running'); };
 
   const checkAnswer = () => {
     if (status !== 'running') return;
@@ -62,6 +78,29 @@ export function WordBuilderFarmGame() {
     if (tasksDone > (previous?.best_score ?? 0)) roundXP += 20;
     const updatedXP = (previous?.xp ?? totalXP) + roundXP;
     setXpEarned(roundXP); setTotalXP(updatedXP);
+    runtime.endRound();
+    const roundResult = runtime.createRoundResult({
+      score: tasksDone,
+      accuracy,
+      accuracyFormat: 'percent',
+      interactionAttempts: attempts,
+      difficulty: task.difficulty,
+      xpProposed: roundXP,
+      baseXP: xpEarned,
+      bestStreak,
+      maxCombo: bestStreak,
+      mistakeCount: Math.max(0, attempts - correct),
+      gradeLevel: grade,
+      metadata: runtime.createPreviewMetadata({
+        taskType: task.task_type,
+        wordsCompleted: tasksDone,
+        correctAnswers: correct,
+      }),
+    });
+    const preview = runtime.createPayloadPreview(roundResult);
+    await runtime.preserveProgress('round_end', () => {
+      setLastPreview(logSkillPayloadPreview(preview));
+    });
     try {
       await saveUserGameProgress(userId, GAME_KEY, {
         grade_level: grade.toLowerCase() as any, xp: updatedXP, level: calculateLevelFromXP(updatedXP), best_score: Math.max(previous?.best_score ?? 0, tasksDone),
@@ -92,7 +131,7 @@ export function WordBuilderFarmGame() {
           <p className="mt-2 text-sm text-slate-700">{attempts > 0 && input && input.toLowerCase() !== task.answer.toLowerCase() ? "Try again — you're getting closer." : 'Find the next letter and return to home row.'}</p>
         </section>
 
-        <GameControlRow status={status} onStart={startRound} onPause={()=>setStatus('paused')} onResume={()=>setStatus('running')} onEnd={()=>void endRound()} soundOn={soundOn} onToggleSound={()=>setSoundOn((v)=>!v)} reducedMotion={reducedMotion} onToggleMotion={()=>setReducedMotion((v)=>!v)}>
+        <GameControlRow status={status} onStart={startRound} onPause={pauseRound} onResume={resumeRound} onEnd={()=>void endRound()} soundOn={soundOn} onToggleSound={()=>runtime.setSoundPreference(soundOn ? 'off' : 'on')} reducedMotion={reducedMotion} onToggleMotion={()=>runtime.setReducedMotion(!reducedMotion)}>
           <button onClick={()=>setShowKeyboard((v)=>!v)} className="min-h-11 rounded-xl bg-slate-700 px-4 py-2 font-semibold text-white">{showKeyboard ? 'Hide Keyboard Guide' : 'Show Keyboard Guide'}</button>
         </GameControlRow>
 
@@ -101,6 +140,9 @@ export function WordBuilderFarmGame() {
         <KeyboardCoachDock targets={task.answer.split('').map((k) => ({ key: k }))} paused={status === 'paused'} />
 
         {status === 'ended' && <RoundSummary xpEarned={xpEarned} wordsCompleted={tasksDone} accuracy={accuracy} bestStreak={bestStreak} level={calculateLevelFromXP(totalXP)} syncWarning={syncWarning} onPlayAgain={()=>setStatus('ready')} />}
+        {process.env.NODE_ENV !== 'production' && status === 'ended' && lastPreview && (
+          <SkillsRuntimeDebugPanel preview={lastPreview} />
+        )}
       </div>
     </main>
   );

@@ -166,6 +166,9 @@ export const HEALTHY_PLAY_PERSISTENCE_KEYS = {
   syncQueue: 'sage-quest-kids:healthy-play:sync-queue',
 } as const;
 
+type HealthyPlaySyncQueueStorageKey =
+  typeof HEALTHY_PLAY_PERSISTENCE_KEYS.syncQueue;
+
 export const HEALTHY_PLAY_PERSISTENCE_GUARDRAILS = {
   failSoft: true,
   localFirst: true,
@@ -506,7 +509,7 @@ export function mergeSessionIntoStats(options: {
 
 export function readHealthyPlaySyncQueue(
   storage: HealthyPlayStorageArea | undefined,
-  key = HEALTHY_PLAY_PERSISTENCE_KEYS.syncQueue,
+  key: HealthyPlaySyncQueueStorageKey = HEALTHY_PLAY_PERSISTENCE_KEYS.syncQueue,
 ): HealthyPlayPersistenceResult<HealthyPlaySyncQueueItem[]> {
   const result = readHealthyPlayStorageValue<HealthyPlaySyncQueueItem[]>(
     storage,
@@ -522,7 +525,7 @@ export function readHealthyPlaySyncQueue(
 export function writeHealthyPlaySyncQueue(
   storage: HealthyPlayStorageArea | undefined,
   queue: HealthyPlaySyncQueueItem[],
-  key = HEALTHY_PLAY_PERSISTENCE_KEYS.syncQueue,
+  key: HealthyPlaySyncQueueStorageKey = HEALTHY_PLAY_PERSISTENCE_KEYS.syncQueue,
 ) {
   return writeHealthyPlayStorageValue(storage, key, queue);
 }
@@ -549,7 +552,7 @@ export function createHealthyPlaySyncQueueItem<TPayload>(options: {
 export function enqueueHealthyPlaySyncItem<TPayload>(
   storage: HealthyPlayStorageArea | undefined,
   item: HealthyPlaySyncQueueItem<TPayload>,
-  key = HEALTHY_PLAY_PERSISTENCE_KEYS.syncQueue,
+  key: HealthyPlaySyncQueueStorageKey = HEALTHY_PLAY_PERSISTENCE_KEYS.syncQueue,
 ): HealthyPlayPersistenceResult<HealthyPlaySyncQueueItem[]> {
   const current = readHealthyPlaySyncQueue(storage, key);
   const queue = [...(current.data ?? []), item];
@@ -560,7 +563,7 @@ export function enqueueHealthyPlaySyncItem<TPayload>(
 export function removeHealthyPlaySyncItem(
   storage: HealthyPlayStorageArea | undefined,
   itemId: string,
-  key = HEALTHY_PLAY_PERSISTENCE_KEYS.syncQueue,
+  key: HealthyPlaySyncQueueStorageKey = HEALTHY_PLAY_PERSISTENCE_KEYS.syncQueue,
 ): HealthyPlayPersistenceResult<HealthyPlaySyncQueueItem[]> {
   const current = readHealthyPlaySyncQueue(storage, key);
   const queue = (current.data ?? []).filter((item) => item.id !== itemId);
@@ -572,7 +575,7 @@ export function updateHealthyPlaySyncItemFailure(
   storage: HealthyPlayStorageArea | undefined,
   itemId: string,
   error: unknown,
-  key = HEALTHY_PLAY_PERSISTENCE_KEYS.syncQueue,
+  key: HealthyPlaySyncQueueStorageKey = HEALTHY_PLAY_PERSISTENCE_KEYS.syncQueue,
 ): HealthyPlayPersistenceResult<HealthyPlaySyncQueueItem[]> {
   const current = readHealthyPlaySyncQueue(storage, key);
 
@@ -730,7 +733,7 @@ export async function saveHealthyPlayStatsFailSoft(options: {
 export async function flushHealthyPlaySyncQueue(options: {
   storage?: HealthyPlayStorageArea;
   remoteAdapter?: HealthyPlayRemotePersistenceAdapter;
-  key?: string;
+  key?: HealthyPlaySyncQueueStorageKey;
 }): Promise<HealthyPlayPersistenceResult<HealthyPlaySyncQueueItem[]>> {
   const key = options.key ?? HEALTHY_PLAY_PERSISTENCE_KEYS.syncQueue;
   const queueResult = readHealthyPlaySyncQueue(options.storage, key);
