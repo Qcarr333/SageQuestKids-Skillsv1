@@ -2499,3 +2499,42 @@ Recommended next implementation checkpoint:
 
 Exact resume instruction:
 Resume with Implementation Checkpoint 11 or 10D only if implementation is explicitly approved. Read `/docs/skills-games/integration/runtime-pilot-index.md`, `/docs/skills-games/integration/portable-skills-module-strategy.md`, `/docs/skills-games/integration/skills-games-integration-plan-notes.md`, and `/lib/skills/runtime/README.md`; preserve all current scope boundaries; keep `/gaming` routes intact; do not create API routes, Supabase migrations, dashboards, production writes, billing gates, route migration, landing page changes, Skills Hub visual redesign, Shape Shifter runtime, parent/teacher views, audible sound playback, or SessionTracker mounting; and either apply the documented local-only runtime pattern to one approved fourth game or reduce the existing lint warning baseline in a separately scoped cleanup.
+
+## Implementation Checkpoint 10D - Skills Game Content/Data Architecture Plan
+
+Status: Complete.
+
+Scope guard:
+- Documentation and architecture strategy only.
+- No game code changes.
+- No runtime behavior changes.
+- No API routes, Supabase writes, Supabase migrations, dashboards, route migration, Skills Hub redesign, Shape Shifter implementation, SessionTracker, audible sound playback, game content expansion, or lint warning reduction.
+
+Documentation created:
+- `/docs/skills-games/integration/skills-game-content-data-strategy.md`
+
+Documentation updated:
+- `/docs/skills-games/integration/runtime-pilot-index.md`
+  - Added the content/data strategy link.
+  - Added Checkpoint 10D to completed checkpoints.
+- `/docs/skills-games/integration/skills-games-integration-plan-notes.md`
+  - Added this Checkpoint 10D summary.
+
+Strategy summary:
+- Current games can keep local TypeScript content banks during development, but content should be separated from UI/game loop logic.
+- Future content banks should be database-ready with fields such as `contentId`, `moduleId`, `gameKey`, `gradeLevel`, `difficulty`, `skillCategory`, `locale`, `prompt`, `answer`, `options`, `pairs`, `tags`, `contentType`, `estimatedDuration`, `isActive`, and `metadata`.
+- Future redesign packets must include content expansion requirements, minimum content volume by grade/difficulty, randomization rules, localization notes, and future Supabase/internal DB mapping notes.
+- Randomization should use approved pools, grade/difficulty filters, repeat avoidance, deterministic QA seeds, safe fallback content, and educational alignment safeguards.
+- Future analytics should connect to content IDs, not raw child input.
+
+Validation:
+- `cmd /c npm run lint` passed non-interactively with existing warnings.
+- `cmd /c npm run build` passed.
+- `cmd /c npx tsc --noEmit --pretty false` passed.
+
+Recommended next implementation checkpoint:
+- Implementation Checkpoint 11 - Fourth Local Runtime Pilot, if continuing runtime rollout.
+- Alternative: a future content expansion planning checkpoint for one approved game using the new content/data strategy, without backend implementation.
+
+Exact resume instruction:
+Resume with Implementation Checkpoint 11 only if implementation is explicitly approved. Read `/docs/skills-games/integration/runtime-pilot-index.md`, `/docs/skills-games/integration/portable-skills-module-strategy.md`, `/docs/skills-games/integration/skills-game-content-data-strategy.md`, `/docs/skills-games/integration/skills-games-integration-plan-notes.md`, and `/lib/skills/runtime/README.md`; preserve all current scope boundaries; keep `/gaming` routes intact; do not create API routes, Supabase migrations, dashboards, production writes, billing gates, route migration, landing page changes, Skills Hub visual redesign, Shape Shifter runtime, parent/teacher views, audible sound playback, or SessionTracker mounting; and either apply the documented local-only runtime pattern to one approved fourth game or plan content expansion for one approved game without backend implementation.

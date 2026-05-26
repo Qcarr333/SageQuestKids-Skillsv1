@@ -7,6 +7,7 @@ agents. This is not the full integration contract and not a long handoff.
 
 - Technical runtime guide: `/lib/skills/runtime/README.md`
 - Portable route/mobile strategy: `/docs/skills-games/integration/portable-skills-module-strategy.md`
+- Content/data strategy: `/docs/skills-games/integration/skills-game-content-data-strategy.md`
 - Full implementation log: `/docs/skills-games/integration/skills-games-integration-plan-notes.md`
 - Long-term Supabase/API/dashboard contract: `/docs/skills-games/integration/Skills_Module_Integration_Contract.md`
 - Pilot examples:
@@ -30,6 +31,7 @@ agents. This is not the full integration contract and not a long handoff.
 - 10A: Git and validation baseline record.
 - 10B: Non-interactive ESLint CLI lint gate.
 - 10C: Portable Skills module route/mobile strategy.
+- 10D: Skills game content/data architecture plan.
 
 ## Current Baseline
 
