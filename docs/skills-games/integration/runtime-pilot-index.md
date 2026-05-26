@@ -8,6 +8,7 @@ agents. This is not the full integration contract and not a long handoff.
 - Technical runtime guide: `/lib/skills/runtime/README.md`
 - Portable route/mobile strategy: `/docs/skills-games/integration/portable-skills-module-strategy.md`
 - Content/data strategy: `/docs/skills-games/integration/skills-game-content-data-strategy.md`
+- Game build packet template: `/docs/skills-games/integration/game-build-packet-template.md`
 - Full implementation log: `/docs/skills-games/integration/skills-games-integration-plan-notes.md`
 - Long-term Supabase/API/dashboard contract: `/docs/skills-games/integration/Skills_Module_Integration_Contract.md`
 - Pilot examples:
@@ -32,6 +33,7 @@ agents. This is not the full integration contract and not a long handoff.
 - 10B: Non-interactive ESLint CLI lint gate.
 - 10C: Portable Skills module route/mobile strategy.
 - 10D: Skills game content/data architecture plan.
+- 10E: Reusable game build packet template.
 
 ## Current Baseline
 
@@ -89,5 +91,6 @@ agents. This is not the full integration contract and not a long handoff.
 
 ## Recommended Next Checkpoints
 
-- 10C: Decide whether to address existing lint warnings.
-- 11: Continue additional runtime pilots after accepting the warning baseline.
+- 11: Continue additional runtime pilots using the game build packet template.
+- Future content expansion planning for one approved game, with no backend work
+  unless explicitly scoped.

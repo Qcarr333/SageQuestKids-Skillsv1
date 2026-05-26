@@ -2538,3 +2538,43 @@ Recommended next implementation checkpoint:
 
 Exact resume instruction:
 Resume with Implementation Checkpoint 11 only if implementation is explicitly approved. Read `/docs/skills-games/integration/runtime-pilot-index.md`, `/docs/skills-games/integration/portable-skills-module-strategy.md`, `/docs/skills-games/integration/skills-game-content-data-strategy.md`, `/docs/skills-games/integration/skills-games-integration-plan-notes.md`, and `/lib/skills/runtime/README.md`; preserve all current scope boundaries; keep `/gaming` routes intact; do not create API routes, Supabase migrations, dashboards, production writes, billing gates, route migration, landing page changes, Skills Hub visual redesign, Shape Shifter runtime, parent/teacher views, audible sound playback, or SessionTracker mounting; and either apply the documented local-only runtime pattern to one approved fourth game or plan content expansion for one approved game without backend implementation.
+
+## Implementation Checkpoint 10E - Game Build Packet Template
+
+Status: Complete.
+
+Scope guard:
+- Documentation/template only.
+- No game code changes.
+- No runtime behavior changes.
+- No API routes, Supabase writes, Supabase migrations, dashboards, route migration, Skills Hub redesign, Shape Shifter implementation, SessionTracker, audible sound playback, game content expansion, or lint warning reduction.
+
+Documentation created:
+- `/docs/skills-games/integration/game-build-packet-template.md`
+
+Documentation updated:
+- `/docs/skills-games/integration/runtime-pilot-index.md`
+  - Added the game build packet template link.
+  - Added Checkpoint 10E to completed checkpoints.
+  - Updated recommended next checkpoints to point future work through the packet template.
+- `/docs/skills-games/integration/skills-games-integration-plan-notes.md`
+  - Added this Checkpoint 10E summary.
+
+Template summary:
+- Each future game packet must define the approved task type, required source files, and strict scope guardrails.
+- Runtime packets must follow the existing `SkillsGameRuntimeShell`, `useSkillsGameRuntime`, preview metadata, round result, payload preview, debug panel, and `[skills-runtime-preview]` pattern.
+- Content packets must separate content from game loop logic, use local TypeScript banks where appropriate, define grade/difficulty/localization metadata, and document future Supabase/internal DB mapping.
+- UI/mobile/accessibility packets must preserve portability, support desktop/tablet/mobile where feasible, avoid hover-only critical interactions, and keep games understandable without audio.
+- Future agents must report files changed, validation results, portability status, mobile/touch status, content status, limitations, and recommended next step.
+
+Validation:
+- `cmd /c npm run lint` passed non-interactively with existing warnings.
+- `cmd /c npm run build` passed.
+- `cmd /c npx tsc --noEmit --pretty false` passed.
+
+Recommended next implementation checkpoint:
+- Implementation Checkpoint 11 - Fourth Local Runtime Pilot using the game build packet template.
+- Alternative: content expansion planning for one approved game using the packet template, without backend implementation.
+
+Exact resume instruction:
+Resume with Implementation Checkpoint 11 only if implementation is explicitly approved. Read `/docs/skills-games/integration/runtime-pilot-index.md`, `/docs/skills-games/integration/game-build-packet-template.md`, `/docs/skills-games/integration/portable-skills-module-strategy.md`, `/docs/skills-games/integration/skills-game-content-data-strategy.md`, `/docs/skills-games/integration/skills-games-integration-plan-notes.md`, and `/lib/skills/runtime/README.md`; preserve all current scope boundaries; keep `/gaming` routes intact; do not create API routes, Supabase migrations, dashboards, production writes, billing gates, route migration, landing page changes, Skills Hub visual redesign, Shape Shifter runtime, parent/teacher views, audible sound playback, or SessionTracker mounting; and apply the approved packet type to one approved target game only.
