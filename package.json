@@ -8,7 +8,7 @@
     "build": "next build",
     "start": "next start",
     "start:qa": "next start -p 3003",
-    "lint": "next lint",
+    "lint": "eslint .",
     "qa:e2e": "powershell -ExecutionPolicy Bypass -File scripts/qa-e2e.ps1",
     "qa:e2e:headed": "powershell -ExecutionPolicy Bypass -File scripts/qa-e2e.ps1 -Headed",
     "qa:e2e:ui": "playwright test --ui",

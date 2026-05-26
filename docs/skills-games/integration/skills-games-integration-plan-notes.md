@@ -2372,3 +2372,130 @@ Recommended next implementation checkpoint:
 
 Exact resume instruction:
 Resume with Implementation Checkpoint 10 only if implementation is explicitly approved: Lint Gate Decision Or Fourth Pilot Selection. Read `/docs/skills-games/integration/runtime-pilot-index.md`, `/docs/skills-games/integration/skills-games-integration-plan-notes.md`, and `/lib/skills/runtime/README.md`; preserve all current scope boundaries; keep `/gaming` routes intact; do not create API routes, Supabase migrations, dashboards, production writes, billing gates, route migration, landing page changes, Skills Hub visual redesign, Shape Shifter runtime, parent/teacher views, audible sound playback, or SessionTracker mounting; and either address the interactive lint prompt as a validation gate or apply the documented local-only runtime pattern to one approved fourth game.
+
+## Implementation Checkpoint 10A - Git And Validation Baseline Record
+
+Status: Complete.
+
+Scope guard:
+- Documentation/verification only.
+- No game code changes.
+- No runtime behavior changes.
+- No API routes, Supabase writes, dashboards, route migration, Skills Hub UI, Shape Shifter, SessionTracker, audible sound playback, or game redesign changes.
+
+Git baseline:
+- Current branch confirmed: `skills_Phase2_integrated_pilots`.
+- Remote tracking confirmed: `origin/skills_Phase2_integrated_pilots`.
+- Working tree was clean at checkpoint start.
+- `git diff --stat` was clean at checkpoint start.
+
+Validation:
+- `cmd /c npx tsc --noEmit --pretty false` passed.
+- `cmd /c npm run build` passed.
+- `cmd /c npm run lint` still opens the deprecated interactive Next lint setup prompt and cannot run non-interactively in the current repo state.
+
+Documentation updated:
+- `/docs/skills-games/integration/runtime-pilot-index.md`
+  - Added Checkpoint 10A to completed checkpoints.
+  - Added current branch/baseline note.
+  - Confirmed branch is safe as a starting point for future checkpoints.
+  - Kept clean TypeScript/build status and lint prompt status.
+- `/docs/skills-games/integration/skills-games-integration-plan-notes.md`
+  - Added this Checkpoint 10A summary.
+
+Recommended next implementation checkpoint:
+- Implementation Checkpoint 10B - Lint Gate Decision.
+- Recommended option A: migrate lint to a non-interactive ESLint CLI setup in a separately approved checkpoint.
+- Alternative option B: accept the lint prompt state and continue additional local runtime pilots with `tsc`, `build`, and focused route smoke validation as gates.
+
+Exact resume instruction:
+Resume with Implementation Checkpoint 10B only if implementation is explicitly approved: Lint Gate Decision. Read `/docs/skills-games/integration/runtime-pilot-index.md`, `/docs/skills-games/integration/skills-games-integration-plan-notes.md`, and `/lib/skills/runtime/README.md`; preserve all current scope boundaries; keep `/gaming` routes intact; do not create API routes, Supabase migrations, dashboards, production writes, billing gates, route migration, landing page changes, Skills Hub visual redesign, Shape Shifter runtime, parent/teacher views, audible sound playback, SessionTracker mounting, or new game pilots; and decide whether to migrate lint from deprecated interactive Next lint to a non-interactive validation gate.
+
+## Implementation Checkpoint 10B - Lint Gate Decision/Fix
+
+Status: Complete.
+
+Scope guard:
+- Validation tooling only.
+- No game behavior changes.
+- No runtime behavior changes.
+- No API routes, Supabase writes, dashboards, route migration, Skills Hub redesign, Shape Shifter, SessionTracker, audible sound playback, mobile redesign, game redesign, or game content expansion.
+
+Root cause:
+- `package.json` used `next lint`.
+- Next 15 deprecates `next lint`; with no existing ESLint config, the command opened the interactive setup prompt instead of running a non-interactive validation gate.
+
+Decision:
+- Implemented a minimal ESLint CLI gate using existing installed dependencies.
+- Added `eslint.config.mjs` with `FlatCompat` and the installed Next configs:
+  - `next/core-web-vitals`
+  - `next/typescript`
+- Updated `package.json` lint script from `next lint` to `eslint .`.
+- Ignored generated/build output and `next-env.d.ts`.
+- Set `@typescript-eslint/no-explicit-any` to warning so the existing game/service `any` usage is visible without forcing broad application-code cleanup in this tooling checkpoint.
+
+Validation:
+- `cmd /c npm run lint` now runs non-interactively and exits successfully with existing warnings.
+- Current warning baseline: 36 warnings, mostly existing `@typescript-eslint/no-explicit-any`, `react-hooks/exhaustive-deps`, and unused-variable warnings.
+- `cmd /c npm run build` passed. Build also reports the lint warnings but completes successfully.
+- `cmd /c npx tsc --noEmit --pretty false` passed after build completed. A parallel first run raced with `.next/types` regeneration during build and saw transient missing generated route files; rerun after build passed.
+
+Files changed:
+- `/eslint.config.mjs`
+- `/package.json`
+- `/docs/skills-games/integration/runtime-pilot-index.md`
+- `/docs/skills-games/integration/skills-games-integration-plan-notes.md`
+
+Remaining lint/tooling blockers:
+- No interactive lint blocker remains.
+- Existing lint warnings remain and should be addressed separately only if approved.
+
+Recommended next implementation checkpoint:
+- Implementation Checkpoint 10C - Lint Warning Baseline Decision, if the team wants to reduce or ratchet warnings before more pilots.
+- Alternative: Implementation Checkpoint 11 - Fourth Local Runtime Pilot, using `tsc`, `build`, `lint`, and focused route smoke checks as validation gates.
+
+Exact resume instruction:
+Resume with Implementation Checkpoint 10C or 11 only if implementation is explicitly approved. Read `/docs/skills-games/integration/runtime-pilot-index.md`, `/docs/skills-games/integration/skills-games-integration-plan-notes.md`, and `/lib/skills/runtime/README.md`; preserve all current scope boundaries; keep `/gaming` routes intact; do not create API routes, Supabase migrations, dashboards, production writes, billing gates, route migration, landing page changes, Skills Hub visual redesign, Shape Shifter runtime, parent/teacher views, audible sound playback, or SessionTracker mounting; and either decide how to handle the existing lint warning baseline or apply the documented local-only runtime pattern to one approved fourth game.
+
+## Implementation Checkpoint 10C - Portable Skills Module Architecture + Route/Mobile Strategy
+
+Status: Complete.
+
+Scope guard:
+- Documentation and architecture strategy only.
+- No game code changes.
+- No runtime behavior changes.
+- No API routes, Supabase writes, dashboards, route migration, Skills Hub redesign, Shape Shifter implementation, SessionTracker, audible sound playback, game content expansion, mobile redesign, or new pilots.
+
+Documentation created:
+- `/docs/skills-games/integration/portable-skills-module-strategy.md`
+
+Documentation updated:
+- `/docs/skills-games/integration/runtime-pilot-index.md`
+  - Added the portable route/mobile strategy link.
+  - Added Checkpoint 10C to completed checkpoints.
+  - Added route strategy hard rules for current `/gaming/[game]` routes and future `/skills/[game]` target.
+- `/docs/skills-games/integration/skills-games-integration-plan-notes.md`
+  - Added this Checkpoint 10C summary.
+
+Strategy summary:
+- Portable module boundaries should keep runtime, assets, integration docs, and current game components grouped so the Skills module can move into the main project cleanly.
+- Current playable routes remain `/gaming/[game]`; no route migration is happening now.
+- Future target is `/skills/[game]`, ideally with registry support for both `currentRoute` and `futureRoute`.
+- Game components should avoid hardcoded `/gaming` product assumptions where practical and should rely on canonical registry identity instead of scattered strings.
+- Future game build packets must include mobile/touch expectations, desktop keyboard/mouse expectations, content/data expectations, pilot references, and strict no-backend/no-route-migration scope unless explicitly approved.
+- The app should remain functional on tablet/mobile where feasible; keyboard and mouse can be recommended as the best skill-building experience without making the product PC-only.
+- Future Skills page copy guidance: "For the best skill-building experience, use a keyboard and mouse when available. Many activities also support touch so learners can practice on tablets and mobile devices."
+- Hardcoded local content is acceptable during local development, but game content should be structured so banks can later move to Supabase or another internal content database.
+
+Validation:
+- `cmd /c npm run lint` passed non-interactively with existing warnings.
+- `cmd /c npm run build` passed.
+- `cmd /c npx tsc --noEmit --pretty false` passed.
+
+Recommended next implementation checkpoint:
+- Implementation Checkpoint 11 - Fourth Local Runtime Pilot, if continuing runtime rollout.
+- Alternative: Implementation Checkpoint 10D - Lint Warning Baseline Reduction, if the team wants to reduce warning noise before adding more pilots.
+
+Exact resume instruction:
+Resume with Implementation Checkpoint 11 or 10D only if implementation is explicitly approved. Read `/docs/skills-games/integration/runtime-pilot-index.md`, `/docs/skills-games/integration/portable-skills-module-strategy.md`, `/docs/skills-games/integration/skills-games-integration-plan-notes.md`, and `/lib/skills/runtime/README.md`; preserve all current scope boundaries; keep `/gaming` routes intact; do not create API routes, Supabase migrations, dashboards, production writes, billing gates, route migration, landing page changes, Skills Hub visual redesign, Shape Shifter runtime, parent/teacher views, audible sound playback, or SessionTracker mounting; and either apply the documented local-only runtime pattern to one approved fourth game or reduce the existing lint warning baseline in a separately scoped cleanup.

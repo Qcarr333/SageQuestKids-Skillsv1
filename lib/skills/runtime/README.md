@@ -128,4 +128,5 @@ Known non-blockers:
   gameplay limitation, not a runtime integration regression.
 - `tsc --noEmit` and `npm run build` are unblocked as of Implementation
   Checkpoint 9C.
-- `npm run lint` still opens the deprecated interactive Next lint setup prompt.
+- `npm run lint` is non-interactive as of Implementation Checkpoint 10B and
+  currently passes with existing warnings.
