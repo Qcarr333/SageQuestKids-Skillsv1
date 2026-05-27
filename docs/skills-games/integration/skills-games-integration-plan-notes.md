@@ -2578,3 +2578,348 @@ Recommended next implementation checkpoint:
 
 Exact resume instruction:
 Resume with Implementation Checkpoint 11 only if implementation is explicitly approved. Read `/docs/skills-games/integration/runtime-pilot-index.md`, `/docs/skills-games/integration/game-build-packet-template.md`, `/docs/skills-games/integration/portable-skills-module-strategy.md`, `/docs/skills-games/integration/skills-game-content-data-strategy.md`, `/docs/skills-games/integration/skills-games-integration-plan-notes.md`, and `/lib/skills/runtime/README.md`; preserve all current scope boundaries; keep `/gaming` routes intact; do not create API routes, Supabase migrations, dashboards, production writes, billing gates, route migration, landing page changes, Skills Hub visual redesign, Shape Shifter runtime, parent/teacher views, audible sound playback, or SessionTracker mounting; and apply the approved packet type to one approved target game only.
+
+## Implementation Checkpoint 11A - Fourth Local Runtime Pilot: Math Key Quest
+
+Status: Complete.
+
+Scope guard:
+- Math Key Quest only.
+- Runtime integration only.
+- Local-only.
+- No content expansion, UI redesign, mobile redesign, API routes, Supabase writes, Supabase migrations, dashboards, route migration, Skills Hub redesign, Shape Shifter implementation, SessionTracker, audible sound playback, or lint warning reduction.
+
+Files changed:
+- `/components/gaming/math-key-quest/MathKeyQuestGame.tsx`
+- `/docs/skills-games/integration/runtime-pilot-index.md`
+- `/lib/skills/runtime/README.md`
+- `/docs/skills-games/integration/skills-games-integration-plan-notes.md`
+
+Runtime integration summary:
+- Confirmed existing canonical registry entry for `math_key_quest`.
+- Wrapped Math Key Quest with `SkillsGameRuntimeShell`.
+- Moved the game body into an inner component that calls `useSkillsGameRuntime()`.
+- Connected `beginRound`, `pauseRound`, `resumeRound`, and `endRound` to the existing controls.
+- Reused shell-level `soundEnabled` and `reducedMotion` preferences for the existing toggles.
+- Created a normalized local `SkillRoundResult` at round end.
+- Generated a preview-only payload through `runtime.createPayloadPreview(...)`.
+- Preserved `[skills-runtime-preview]` console logging.
+- Rendered `SkillsRuntimeDebugPanel` only in development after round end.
+- Included aggregate Math Key Quest metadata: `taskType`, `problemsCompleted`, `correctAnswers`, `attempts`, `mistakeCount`, `hintsUsed`, `bestStreak`, `gradeLevel`, `difficulty`, `mathOperation`, `skillCategory`, `inputMode`, and `allowedKeys`.
+- Did not store raw keystroke logs or raw answer streams beyond existing aggregate metrics.
+
+Validation:
+- `cmd /c npx tsc --noEmit --pretty false` passed before documentation updates.
+- Full validation after documentation updates:
+  - `cmd /c npm run lint` passed non-interactively with existing warnings.
+  - `cmd /c npm run build` passed.
+  - `cmd /c npx tsc --noEmit --pretty false` passed when rerun after build completed.
+- Focused local route smoke for `/gaming/math-key-quest` passed:
+  - route loaded
+  - start worked
+  - mute and reduce-motion toggles changed state
+  - pause/resume worked
+  - entering the current answer and ending the round showed the normal summary
+  - debug panel was hidden before round end and visible after round end
+  - `previewOnly: true`, canonical `math_key_quest` identity, `sessionId`, `roundId`, `soundPreference`, and `reducedMotion` were present
+  - `[skills-runtime-preview]` logged
+  - no `/api/skills`, Supabase, or `/rest/v1` requests were observed
+
+Known limitations:
+- Audible sound playback remains out of scope; only sound preference plumbing is connected.
+- SessionTracker remains deferred.
+- Existing local progress persistence remains unchanged.
+
+Recommended next implementation checkpoint:
+- Implementation Checkpoint 11B - Focused local QA pass for Math Key Quest and four-pilot status update.
+- Alternative: another one-game runtime pilot using `/docs/skills-games/integration/game-build-packet-template.md`.
+
+Exact resume instruction:
+Resume with Implementation Checkpoint 11B only if explicitly approved. Read `/docs/skills-games/integration/runtime-pilot-index.md`, `/docs/skills-games/integration/game-build-packet-template.md`, `/lib/skills/runtime/README.md`, and this notes file; preserve all current boundaries; keep `/gaming` routes intact; do not create API routes, Supabase migrations, dashboards, production writes, billing gates, route migration, landing page changes, Skills Hub visual redesign, Shape Shifter runtime, parent/teacher views, audible sound playback, content expansion, or SessionTracker mounting; and perform focused QA on `/gaming/math-key-quest` plus the existing runtime pilot pattern only.
+
+## Implementation Checkpoint 11B - Four-Pilot QA + Status Update
+
+Status: Complete.
+
+Scope guard:
+- QA and documentation only.
+- No new runtime pilot.
+- No game code changes.
+- No content expansion, UI redesign, mobile redesign, API routes, Supabase writes, dashboards, route migration, Skills Hub redesign, Shape Shifter implementation, SessionTracker, audible sound playback, or lint warning reduction.
+
+Files changed:
+- `/docs/skills-games/integration/runtime-pilot-index.md`
+- `/lib/skills/runtime/README.md`
+- `/docs/skills-games/integration/skills-games-integration-plan-notes.md`
+
+QA targets:
+- `/gaming/word-builder-farm`
+- `/gaming/memory-match`
+- `/gaming/galaxy-click-command`
+- `/gaming/math-key-quest`
+
+QA result summary:
+- Word Builder Farm passed route load, start, mute toggle, reduced-motion toggle, pause/resume, end round, normal summary, development-only preview panel, expandable preview details, canonical `word_builder_farm` identity, `sessionId`, `roundId`, shared metadata, aggregate-only telemetry check, console preview log, and no forbidden backend/Supabase/REST traffic.
+- Memory Match passed route load, start, mute toggle, reduced-motion toggle, pause/resume, end round, normal summary (`Memory Board Complete`), development-only preview panel, expandable preview details, canonical `memory_match` identity, `sessionId`, `roundId`, shared metadata, aggregate-only telemetry check, console preview log, and no forbidden backend/Supabase/REST traffic.
+- Galaxy Click Command passed route load, start, mute toggle, reduced-motion toggle, pause/resume, completion, normal summary, development-only preview panel, expandable preview details, canonical `galaxy_click_command` identity, `sessionId`, `roundId`, shared metadata, aggregate-only telemetry check, console preview log, and no forbidden backend/Supabase/REST traffic.
+- Math Key Quest passed route load, start, mute toggle, reduced-motion toggle, pause/resume, end round, normal summary, development-only preview panel, expandable preview details, canonical `math_key_quest` identity, `sessionId`, `roundId`, shared metadata, aggregate-only telemetry check, console preview log, and no forbidden backend/Supabase/REST traffic.
+
+Validation:
+- `cmd /c npm run lint` passed non-interactively with existing warnings.
+- `cmd /c npm run build` passed.
+- `cmd /c npx tsc --noEmit --pretty false` passed.
+
+Known limitations/non-blockers:
+- Existing lint warnings remain non-blocking.
+- SessionTracker remains deferred.
+- Audible sound playback remains out of scope; current verification is limited to preference plumbing, toggle state, and metadata.
+- Runtime previews remain local-only and `previewOnly`.
+
+Recommended next implementation checkpoint:
+- Implementation Checkpoint 11C - Continue runtime rollout with one approved target game using `/docs/skills-games/integration/game-build-packet-template.md`.
+- Alternative: a separately scoped one-game content expansion planning checkpoint with no backend work.
+
+Exact resume instruction:
+Resume with Implementation Checkpoint 11C only if explicitly approved. Read `/docs/skills-games/integration/runtime-pilot-index.md`, `/docs/skills-games/integration/game-build-packet-template.md`, `/lib/skills/runtime/README.md`, and this notes file; preserve all current boundaries; keep `/gaming` routes intact; do not create API routes, Supabase migrations, dashboards, production writes, billing gates, route migration, landing page changes, Skills Hub visual redesign, Shape Shifter runtime, parent/teacher views, audible sound playback, content expansion, or SessionTracker mounting; and apply the approved packet type to one approved target game only.
+
+## Implementation Checkpoint 11C - Code Keys Workshop Local Runtime Pilot
+
+Status: Complete.
+
+Scope guard:
+- Code Keys Workshop only.
+- Runtime integration only.
+- Local-only.
+- No content expansion, UI redesign, mobile redesign, API routes, Supabase writes, Supabase migrations, dashboards, route migration, Skills Hub redesign, Shape Shifter implementation, SessionTracker, audible sound playback, or lint warning reduction.
+
+Files changed:
+- `/components/gaming/code-keys-workshop/CodeKeysWorkshopGame.tsx`
+- `/docs/skills-games/integration/runtime-pilot-index.md`
+- `/lib/skills/runtime/README.md`
+- `/docs/skills-games/integration/skills-games-integration-plan-notes.md`
+
+Runtime integration summary:
+- Confirmed existing canonical registry entry for `code_keys_workshop`.
+- Wrapped Code Keys Workshop with `SkillsGameRuntimeShell`.
+- Moved the game body into an inner component that calls `useSkillsGameRuntime()`.
+- Connected `beginRound`, `pauseRound`, `resumeRound`, and `endRound` to the existing controls.
+- Reused shell-level `soundEnabled` and `reducedMotion` preferences for the existing toggles.
+- Created a normalized local `SkillRoundResult` at round end.
+- Generated a preview-only payload through `runtime.createPayloadPreview(...)`.
+- Preserved `[skills-runtime-preview]` console logging.
+- Rendered `SkillsRuntimeDebugPanel` only in development after round end.
+- Included aggregate Code Keys Workshop metadata: `taskType`, `patternsCompleted`, `correctInputs`, `attempts`, `mistakeCount`, `bestStreak`, `gradeLevel`, `difficulty`, `symbolsMastered`, `codingSkillCategory`, `inputMode`, and `slowMode`.
+- Did not store raw keystroke logs or raw command streams.
+
+Focused route smoke:
+- `/gaming/code-keys-workshop` loaded.
+- Start worked.
+- Mute Sounds and Reduce Motion toggles changed state.
+- Pause/resume worked.
+- Completing the current command and ending the round showed `Workshop Round Complete`.
+- Development-only runtime preview was hidden before round end and visible after round end.
+- `roundResult`, `xpEvent`, `progress`, and `registryEntry` expanded.
+- `previewOnly: true`, canonical `code_keys_workshop` identity, `sessionId`, `roundId`, `soundPreference`, and `reducedMotion` were present.
+- `[skills-runtime-preview]` logged.
+- No `/api/skills`, Supabase, or `/rest/v1` requests were observed.
+
+Validation:
+- `cmd /c npx tsc --noEmit --pretty false` passed before documentation updates.
+- Full validation after documentation updates:
+  - `cmd /c npm run lint` passed non-interactively with existing warnings.
+  - `cmd /c npm run build` passed.
+  - `cmd /c npx tsc --noEmit --pretty false` passed.
+
+Known limitations:
+- Existing lint warnings remain non-blocking.
+- SessionTracker remains deferred.
+- Audible sound playback remains out of scope.
+- This checkpoint did not expand Code Keys content or redesign the game.
+
+Recommended next implementation checkpoint:
+- Implementation Checkpoint 11D - Focused QA/status pass after Code Keys Workshop.
+- Alternative: continue one approved runtime pilot using `/docs/skills-games/integration/game-build-packet-template.md`.
+
+Exact resume instruction:
+Resume with Implementation Checkpoint 11D only if explicitly approved. Read `/docs/skills-games/integration/runtime-pilot-index.md`, `/docs/skills-games/integration/game-build-packet-template.md`, `/lib/skills/runtime/README.md`, and this notes file; preserve all current boundaries; keep `/gaming` routes intact; do not create API routes, Supabase migrations, dashboards, production writes, billing gates, route migration, landing page changes, Skills Hub visual redesign, Shape Shifter runtime, parent/teacher views, audible sound playback, content expansion, or SessionTracker mounting; and perform focused QA/status review for the current local runtime pilots only.
+
+## Implementation Checkpoint 11D - Target Tracker Adventure Local Runtime Pilot
+
+Status: Complete.
+
+Scope guard:
+- Target Tracker Adventure only.
+- Runtime integration only.
+- Local-only.
+- No content expansion, UI redesign, mobile redesign, API routes, Supabase writes, Supabase migrations, dashboards, route migration, Skills Hub redesign, Shape Shifter implementation, SessionTracker, audible sound playback, or lint warning reduction.
+
+Canonical identity decision:
+- Runtime preview uses canonical `moduleId/gameKey`: `target_tracker_adventure`.
+- Existing route remains `/gaming/target-tracker`.
+- Registry aliases remain preserved: `target_tracker`, `target-tracker`, and `target-tracker-adventure`.
+
+Files changed:
+- `/components/gaming/target-tracker/TargetTrackerGame.tsx`
+- `/docs/skills-games/integration/runtime-pilot-index.md`
+- `/lib/skills/runtime/README.md`
+- `/docs/skills-games/integration/skills-games-integration-plan-notes.md`
+
+Runtime integration summary:
+- Confirmed existing canonical registry entry for `target_tracker_adventure`.
+- Wrapped Target Tracker with `SkillsGameRuntimeShell`.
+- Moved the game body into an inner component that calls `useSkillsGameRuntime()`.
+- Connected `beginRound`, `pauseRound`, `resumeRound`, and `endRound` to the existing controls.
+- Reused shell-level `soundEnabled` and `reducedMotion` preferences for the existing toggles.
+- Created a normalized local `SkillRoundResult` at round end.
+- Generated a preview-only payload through `runtime.createPayloadPreview(...)`.
+- Preserved `[skills-runtime-preview]` console logging.
+- Rendered `SkillsRuntimeDebugPanel` only in development after round end.
+- Included aggregate Target Tracker metadata: `taskType`, `targetsCompleted`, `objectsCollected`, `correctClicks`, `missedClicks`, `attempts`, `mistakeCount`, `bestStreak`, `trackingAccuracy`, `trackingPercentage`, `gradeLevel`, `difficulty`, `targetSize`, `targetSpeed`, `baseTargetSpeed`, `targetLifetime`, `trackingZoneRadius`, `assistMode`, `reducedMotion`, and `trackingMode`.
+- Did not add raw pointer trails, raw mouse-coordinate telemetry, or raw click streams to preview payloads.
+
+Focused route smoke:
+- `/gaming/target-tracker` loaded.
+- Start worked.
+- Mute Sounds and Reduce Motion toggles changed state.
+- Pause/resume worked.
+- End Round showed the normal summary.
+- Development-only runtime preview was hidden before round end and visible after round end.
+- `roundResult`, `xpEvent`, `progress`, and `registryEntry` expanded.
+- `previewOnly: true`, canonical `target_tracker_adventure` identity, `sessionId`, `roundId`, `soundPreference`, and `reducedMotion` were present.
+- Registry aliases were visible in `registryEntry`.
+- `[skills-runtime-preview]` logged.
+- No `/api/skills`, Supabase, or `/rest/v1` requests were observed.
+
+Validation:
+- `cmd /c npx tsc --noEmit --pretty false` passed before documentation updates.
+- Full validation after documentation updates:
+  - `cmd /c npm run lint` passed non-interactively with existing warnings.
+  - `cmd /c npm run build` passed.
+  - `cmd /c npx tsc --noEmit --pretty false` passed.
+
+Known limitations:
+- Existing lint warnings remain non-blocking.
+- SessionTracker remains deferred.
+- Audible sound playback remains out of scope.
+- This checkpoint did not expand Target Tracker content or redesign the game.
+
+Recommended next implementation checkpoint:
+- Implementation Checkpoint 11E - Focused QA/status pass after Target Tracker Adventure.
+- Alternative: continue one approved runtime pilot using `/docs/skills-games/integration/game-build-packet-template.md`.
+
+Exact resume instruction:
+Resume with Implementation Checkpoint 11E only if explicitly approved. Read `/docs/skills-games/integration/runtime-pilot-index.md`, `/docs/skills-games/integration/game-build-packet-template.md`, `/lib/skills/runtime/README.md`, and this notes file; preserve all current boundaries; keep `/gaming` routes intact; do not create API routes, Supabase migrations, dashboards, production writes, billing gates, route migration, landing page changes, Skills Hub visual redesign, Shape Shifter runtime, parent/teacher views, audible sound playback, content expansion, or SessionTracker mounting; and perform focused QA/status review for the current local runtime pilots only.
+
+## Implementation Checkpoint 11E - Bug Trail Maze Local Runtime Pilot
+
+Status: Complete.
+
+Scope guard:
+- Bug Trail Maze only.
+- Runtime integration only.
+- Local-only.
+- No content expansion, UI redesign, mobile redesign, API routes, Supabase writes, Supabase migrations, dashboards, route migration, Skills Hub redesign, Shape Shifter implementation, SessionTracker, audible sound playback, or lint warning reduction.
+
+Files changed:
+- `/components/gaming/bug-trail-maze/BugTrailMazeGame.tsx`
+- `/docs/skills-games/integration/runtime-pilot-index.md`
+- `/lib/skills/runtime/README.md`
+- `/docs/skills-games/integration/skills-games-integration-plan-notes.md`
+
+Runtime integration summary:
+- Confirmed existing canonical registry entry for `bug_trail_maze`.
+- Wrapped Bug Trail Maze with `SkillsGameRuntimeShell`.
+- Moved the game body into an inner component that calls `useSkillsGameRuntime()`.
+- Connected `beginRound`, `pauseRound`, `resumeRound`, and `endRound` to the existing controls.
+- Reused shell-level `soundEnabled` and `reducedMotion` preferences for the existing toggles.
+- Created a normalized local `SkillRoundResult` at round end.
+- Generated a preview-only payload through `runtime.createPayloadPreview(...)`.
+- Preserved `[skills-runtime-preview]` console logging.
+- Rendered `SkillsRuntimeDebugPanel` only in development after round end.
+- Included aggregate Bug Trail Maze metadata: `taskType`, `itemsCollected`, `correctItems`, `missedItems`, `attempts`, `mistakeCount`, `pathAccuracy`, `insidePathFrames`, `totalPathFrames`, `bestStreak`, `gradeLevel`, `difficulty`, `pathDifficulty`, `widerPath`, `assistMode`, `reducedMotion`, `pathWidth`, `itemSize`, and `requiredOrder`.
+- Did not add raw pointer trails, raw mouse-coordinate telemetry, or raw frame-by-frame movement arrays.
+- Replaced the corrupted bug glyph with plain `Bug` while preserving the moving marker behavior.
+
+Focused route smoke:
+- `/gaming/bug-trail-maze` loaded.
+- Start worked.
+- Mute Sounds and Reduce Motion toggles changed state.
+- Pause/resume worked.
+- End Round showed `Trail Round Complete`.
+- Development-only runtime preview was hidden before round end and visible after round end.
+- `roundResult`, `xpEvent`, `progress`, and `registryEntry` expanded.
+- `previewOnly: true`, canonical `bug_trail_maze` identity, `sessionId`, `roundId`, `soundPreference`, and `reducedMotion` were present.
+- `[skills-runtime-preview]` logged.
+- No `/api/skills`, Supabase, or `/rest/v1` requests were observed.
+
+Validation:
+- `cmd /c npx tsc --noEmit --pretty false` passed before documentation updates.
+- Full validation after documentation updates:
+  - `cmd /c npm run lint` passed non-interactively with existing warnings.
+  - `cmd /c npm run build` passed.
+  - `cmd /c npx tsc --noEmit --pretty false` passed.
+
+Known limitations:
+- Existing lint warnings remain non-blocking.
+- SessionTracker remains deferred.
+- Audible sound playback remains out of scope.
+- This checkpoint did not expand Bug Trail Maze content or redesign the game.
+
+Recommended next implementation checkpoint:
+- Implementation Checkpoint 11F - Focused QA/status pass after Bug Trail Maze.
+- Alternative: continue one approved runtime pilot using `/docs/skills-games/integration/game-build-packet-template.md`.
+
+Exact resume instruction:
+Resume with Implementation Checkpoint 11F only if explicitly approved. Read `/docs/skills-games/integration/runtime-pilot-index.md`, `/docs/skills-games/integration/game-build-packet-template.md`, `/lib/skills/runtime/README.md`, and this notes file; preserve all current boundaries; keep `/gaming` routes intact; do not create API routes, Supabase migrations, dashboards, production writes, billing gates, route migration, landing page changes, Skills Hub visual redesign, Shape Shifter runtime, parent/teacher views, audible sound playback, content expansion, or SessionTracker mounting; and perform focused QA/status review for the current local runtime pilots only.
+
+## Implementation Checkpoint 11F - Seven-Pilot QA + Runtime Rollout Status Update
+
+Status: Complete.
+
+Scope guard:
+- QA and documentation only.
+- No new runtime pilot.
+- No game code changes.
+- No content expansion, UI redesign, mobile redesign, API routes, Supabase writes, dashboards, route migration, Skills Hub redesign, Shape Shifter implementation, SessionTracker, audible sound playback, or lint warning reduction.
+
+Files changed:
+- `/docs/skills-games/integration/runtime-pilot-index.md`
+- `/lib/skills/runtime/README.md`
+- `/docs/skills-games/integration/skills-games-integration-plan-notes.md`
+
+QA targets:
+- `/gaming/word-builder-farm`
+- `/gaming/memory-match`
+- `/gaming/galaxy-click-command`
+- `/gaming/math-key-quest`
+- `/gaming/code-keys-workshop`
+- `/gaming/target-tracker`
+- `/gaming/bug-trail-maze`
+
+QA result summary:
+- Word Builder Farm passed route load, start, mute toggle, reduced-motion toggle, pause/resume, end round, normal summary, development-only preview panel, expandable preview details, canonical `word_builder_farm` identity, `sessionId`, `roundId`, shared metadata, aggregate-only telemetry check, console preview log, and no forbidden backend/Supabase/REST traffic.
+- Memory Match passed route load, start, mute toggle, reduced-motion toggle, pause/resume, end round, normal summary, development-only preview panel, expandable preview details, canonical `memory_match` identity, `sessionId`, `roundId`, shared metadata, aggregate-only telemetry check, console preview log, and no forbidden backend/Supabase/REST traffic.
+- Galaxy Click Command passed route load, start, mute toggle, reduced-motion toggle, pause/resume, round completion, normal summary, development-only preview panel, expandable preview details, canonical `galaxy_click_command` identity, `sessionId`, `roundId`, shared metadata, aggregate-only telemetry check, console preview log, and no forbidden backend/Supabase/REST traffic.
+- Math Key Quest passed route load, start, mute toggle, reduced-motion toggle, pause/resume, end round, normal summary, development-only preview panel, expandable preview details, canonical `math_key_quest` identity, `sessionId`, `roundId`, shared metadata, aggregate-only telemetry check, console preview log, and no forbidden backend/Supabase/REST traffic.
+- Code Keys Workshop passed route load, start, mute toggle, reduced-motion toggle, pause/resume, end round, normal summary, development-only preview panel, expandable preview details, canonical `code_keys_workshop` identity, `sessionId`, `roundId`, shared metadata, aggregate-only telemetry check, console preview log, and no forbidden backend/Supabase/REST traffic.
+- Target Tracker Adventure passed route load, start, mute toggle, reduced-motion toggle, pause/resume, end round, normal summary, development-only preview panel, expandable preview details, canonical `target_tracker_adventure` identity, `sessionId`, `roundId`, shared metadata, aggregate-only telemetry check, console preview log, and no forbidden backend/Supabase/REST traffic.
+- Bug Trail Maze passed route load, start, mute toggle, reduced-motion toggle, pause/resume, end round, normal summary, development-only preview panel, expandable preview details, canonical `bug_trail_maze` identity, `sessionId`, `roundId`, shared metadata, aggregate-only telemetry check, console preview log, and no forbidden backend/Supabase/REST traffic.
+- The seven-pilot QA pass checked for absence of raw keystroke logs, raw pointer trails, raw click streams, raw coordinates, and raw frame-by-frame movement arrays in runtime previews.
+
+Validation:
+- `cmd /c npm run lint` passed non-interactively with existing warnings.
+- `cmd /c npm run build` passed.
+- `cmd /c npx tsc --noEmit --pretty false` passed.
+
+Known limitations/non-blockers:
+- Existing lint warnings remain non-blocking.
+- SessionTracker remains deferred.
+- Audible sound playback remains out of scope; current verification is limited to preference plumbing, toggle state, and metadata.
+- Runtime previews remain local-only and `previewOnly`.
+
+Recommended next implementation checkpoint:
+- Implementation Checkpoint 11G - Continue one approved runtime pilot using `/docs/skills-games/integration/game-build-packet-template.md`.
+- Alternative: a cleanup/merge checkpoint to review current Phase 3 runtime rollout changes before adding more pilots.
+
+Exact resume instruction:
+Resume with Implementation Checkpoint 11G only if explicitly approved. Read `/docs/skills-games/integration/runtime-pilot-index.md`, `/docs/skills-games/integration/game-build-packet-template.md`, `/lib/skills/runtime/README.md`, and this notes file; preserve all current boundaries; keep `/gaming` routes intact; do not create API routes, Supabase migrations, dashboards, production writes, billing gates, route migration, landing page changes, Skills Hub visual redesign, Shape Shifter runtime, parent/teacher views, audible sound playback, content expansion, or SessionTracker mounting; and apply the approved packet type to one approved target game only.

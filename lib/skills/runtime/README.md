@@ -25,6 +25,10 @@ Current pilots:
 - Word Builder Farm is wrapped in `SkillsGameRuntimeShell`.
 - Memory Match is wrapped in `SkillsGameRuntimeShell`.
 - Galaxy Click Command is wrapped in `SkillsGameRuntimeShell`.
+- Math Key Quest is wrapped in `SkillsGameRuntimeShell`.
+- Code Keys Workshop is wrapped in `SkillsGameRuntimeShell`.
+- Target Tracker Adventure is wrapped in `SkillsGameRuntimeShell`.
+- Bug Trail Maze is wrapped in `SkillsGameRuntimeShell`.
 - All current pilots emit a local preview at round end.
 - The pilots render `SkillsRuntimeDebugPanel` only behind
   `process.env.NODE_ENV !== 'production'`.
@@ -89,17 +93,21 @@ Use this checklist for the next local-only pilot:
 - `SessionTracker` remains deferred until the Healthy Play update loop can be
   fixed safely.
 
-## Three Pilot QA Status
+## Seven Pilot QA Status
 
-Latest QA pass: Implementation Checkpoint 8.
+Latest QA pass: Implementation Checkpoint 11F.
 
 Verified local runtime pilots:
 
 - `/gaming/word-builder-farm`
 - `/gaming/memory-match`
 - `/gaming/galaxy-click-command`
+- `/gaming/math-key-quest`
+- `/gaming/code-keys-workshop`
+- `/gaming/target-tracker`
+- `/gaming/bug-trail-maze`
 
-All three pilots passed the focused local QA checks:
+All seven pilots passed the focused local QA checks:
 
 - route loads
 - start, pause, resume, and end round work
@@ -114,6 +122,9 @@ All three pilots passed the focused local QA checks:
 - `sessionId` and `roundId` exist
 - metadata includes `soundPreference` and `reducedMotion`
 - gameplay metadata remains aggregate-only
+- no raw keystroke logs, raw pointer trails, raw click streams, raw
+  coordinates, or raw frame-by-frame movement arrays are stored in runtime
+  previews
 - `[skills-runtime-preview]` logs once per completed pilot round
 - no `/api/skills`, Supabase, or `/rest/v1` requests were observed
 - debug panels remain guarded by `process.env.NODE_ENV !== 'production'`
@@ -130,3 +141,58 @@ Known non-blockers:
   Checkpoint 9C.
 - `npm run lint` is non-interactive as of Implementation Checkpoint 10B and
   currently passes with existing warnings.
+
+Math Key Quest now follows the same local-only runtime pattern as the first
+three pilots:
+
+- route remains `/gaming/math-key-quest`
+- canonical `moduleId/gameKey` is `math_key_quest`
+- runtime shell provides local `sessionId`, `roundId`, round attempt, and active
+  duration
+- pause/resume timing is connected to the existing controls
+- sound and reduced-motion toggles use shell-level preferences
+- round end emits a local-only preview with aggregate math/game metadata
+- `SkillsRuntimeDebugPanel` renders only in development after round end
+- no API route, Supabase write, dashboard, route migration, content expansion,
+  or visual redesign was added
+
+Code Keys Workshop follows the same local-only runtime pattern:
+
+- route remains `/gaming/code-keys-workshop`
+- canonical `moduleId/gameKey` is `code_keys_workshop`
+- runtime shell provides local `sessionId`, `roundId`, round attempt, and active
+  duration
+- pause/resume timing is connected to the existing controls
+- sound and reduced-motion toggles use shell-level preferences
+- round end emits a local-only preview with aggregate coding/keyboard metadata
+- `SkillsRuntimeDebugPanel` renders only in development after round end
+- no API route, Supabase write, dashboard, route migration, content expansion,
+  or visual redesign was added
+
+Target Tracker Adventure follows the same local-only runtime pattern:
+
+- route remains `/gaming/target-tracker`
+- canonical `moduleId/gameKey` is `target_tracker_adventure`
+- registry aliases preserve `target_tracker`, `target-tracker`, and
+  `target-tracker-adventure`
+- runtime shell provides local `sessionId`, `roundId`, round attempt, and active
+  duration
+- pause/resume timing is connected to the existing controls
+- sound and reduced-motion toggles use shell-level preferences
+- round end emits a local-only preview with aggregate tracking/click metadata
+- `SkillsRuntimeDebugPanel` renders only in development after round end
+- no API route, Supabase write, dashboard, route migration, content expansion,
+  or visual redesign was added
+
+Bug Trail Maze follows the same local-only runtime pattern:
+
+- route remains `/gaming/bug-trail-maze`
+- canonical `moduleId/gameKey` is `bug_trail_maze`
+- runtime shell provides local `sessionId`, `roundId`, round attempt, and active
+  duration
+- pause/resume timing is connected to the existing controls
+- sound and reduced-motion toggles use shell-level preferences
+- round end emits a local-only preview with aggregate path/item metadata
+- `SkillsRuntimeDebugPanel` renders only in development after round end
+- no API route, Supabase write, dashboard, route migration, content expansion,
+  or visual redesign was added
