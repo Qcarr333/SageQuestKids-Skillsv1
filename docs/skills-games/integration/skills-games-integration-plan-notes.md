@@ -3360,3 +3360,116 @@ Recommended next implementation checkpoint:
 
 Exact resume instruction:
 Resume with Implementation Checkpoint 12G only if explicitly approved. Read `/docs/skills-games/integration/runtime-pilot-index.md`, `/docs/skills-games/integration/skills-game-content-data-strategy.md`, `/lib/skills/content/memory-match/memoryMatchCategories.ts`, `/lib/skills/content/memory-match/memoryMatchDeckPreview.ts`, `/components/gaming/memory-match/MemoryMatchGame.tsx`, and this notes file; preserve all current boundaries; keep `/gaming` routes intact; do not create API routes, Supabase migrations, dashboards, production writes, billing gates, route migration, landing page changes, Skills Hub visual redesign, Shape Shifter runtime, parent/teacher views, audible sound playback, assignment behavior, or SessionTracker mounting; implement only the explicitly approved Memory Match learner-experience polish or perform only the approved next packet.
+
+## Implementation Checkpoint 12G - Memory Match Natural Auto-Complete + Early-Exit Behavior
+
+Status: Complete.
+
+Scope guard:
+- Memory Match only.
+- Learner-experience polish only.
+- Natural auto-completion only.
+- No new content expansion, UI redesign beyond tiny non-visible QA attributes, mobile redesign, API routes, Supabase writes, Supabase migrations, dashboards, route migration, Skills Hub redesign, assignment dashboard behavior, SessionTracker, audible sound playback, or lint warning reduction.
+
+Files changed:
+- `/components/gaming/memory-match/MemoryMatchGame.tsx`
+- `/docs/skills-games/integration/skills-game-content-data-strategy.md`
+- `/docs/skills-games/integration/runtime-pilot-index.md`
+- `/docs/skills-games/integration/skills-games-integration-plan-notes.md`
+
+What changed:
+- Replaced the manual-only round-end implementation with a guarded shared `completeRound(...)` path.
+- Added automatic completion when the final pair is matched.
+- Preserved End Round as a manual early-exit option.
+- Added aggregate `completionType` metadata with `auto_complete` or `manual_end`.
+- Added non-visible card data attributes for stable QA targeting; no visible UI redesign was introduced.
+
+Auto-completion behavior:
+- On each successful match, Memory Match computes the next match count, attempt count, best streak, XP-in-round value, and card snapshot.
+- If the next match count equals the active pair count, the game calls the same completion path used by End Round with `completionType: auto_complete`.
+- A completion-in-flight guard prevents duplicate completion if a final match and manual End Round happen close together.
+
+Manual End Round behavior:
+- End Round still calls the same completion path with `completionType: manual_end`.
+- Manual early exit still shows the normal summary and development-only runtime preview.
+- Play Again and Return to Gaming behavior remain unchanged.
+
+Runtime preview behavior:
+- Preview remains `previewOnly: true`.
+- `moduleId/gameKey` remain `memory_match`.
+- `sessionId` and `roundId` remain present.
+- Metadata still includes `soundPreference`, `reducedMotion`, selected category/deck metadata, and now `completionType`.
+- `[skills-runtime-preview]` still logs.
+- No `/api/skills`, Supabase, or `/rest/v1` calls were observed.
+
+Focused smoke results:
+- `/gaming/memory-match` loaded.
+- Category selector still worked.
+- Card-count selector still worked.
+- Shared-content cards rendered and could be flipped.
+- Manual End Round before all pairs were matched showed summary and runtime preview with `completionType: manual_end`.
+- Matching all five pairs in a 10-card board automatically showed summary and runtime preview with `completionType: auto_complete`.
+- Auto-completion produced one summary and one preview console log in focused QA.
+- Normal gameplay randomization still produced varied board orders; no seed UI was exposed.
+
+Validation:
+- `cmd /c npm run lint` passed non-interactively with existing warnings.
+- `cmd /c npm run build` passed.
+- `cmd /c npx tsc --noEmit --pretty false` passed.
+
+Recommended next implementation checkpoint:
+- Implementation Checkpoint 12H - Focused Memory Match learner-flow QA/status pass.
+- Alternative: mobile-friendly, child-friendly board presentation polish if explicitly approved.
+
+Exact resume instruction:
+Resume with Implementation Checkpoint 12H only if explicitly approved. Read `/docs/skills-games/integration/runtime-pilot-index.md`, `/docs/skills-games/integration/skills-game-content-data-strategy.md`, `/components/gaming/memory-match/MemoryMatchGame.tsx`, `/lib/skills/content/memory-match/memoryMatchCategories.ts`, `/lib/skills/content/memory-match/memoryMatchDeckPreview.ts`, and this notes file; preserve all current boundaries; keep `/gaming` routes intact; do not create API routes, Supabase migrations, dashboards, production writes, billing gates, route migration, landing page changes, Skills Hub visual redesign, Shape Shifter runtime, parent/teacher views, audible sound playback, assignment behavior, content expansion, or SessionTracker mounting; perform only focused Memory Match learner-flow QA/status or the explicitly approved next polish packet.
+
+## Implementation Checkpoint 12H - Memory Match Visual + Mobile-Friendly Board Presentation
+
+Status: Complete.
+
+Scope guard:
+- Memory Match only.
+- Visual/layout/mobile presentation polish only.
+- No new content expansion, runtime behavior change, API routes, Supabase writes, Supabase migrations, dashboards, route migration, Skills Hub redesign, assignment dashboard behavior, SessionTracker, audible sound playback, or lint warning reduction.
+
+Files changed:
+- `/components/gaming/memory-match/MemoryMatchGame.tsx`
+- `/docs/skills-games/integration/skills-game-content-data-strategy.md`
+- `/docs/skills-games/integration/runtime-pilot-index.md`
+- `/docs/skills-games/integration/skills-games-integration-plan-notes.md`
+
+What changed:
+- Reworked the ready-state presentation into a cleaner setup panel with category, board-size, grade, and skill context.
+- Added an active round progress strip with selected category, pair progress, attempts, accuracy, and reduced-motion-safe progress fill.
+- Reworked the board into a responsive two-to-five-column grid with a balanced desktop max width and mobile-friendly spacing.
+- Updated card presentation for clearer face-down, revealed, and matched states.
+- Added larger tap targets, visible focus rings, `aria-label`, `aria-pressed`, disabled matched cards, and safer text wrapping.
+- Removed a visible mojibake bullet from the top-bar accuracy label by using a plain ASCII separator.
+
+Preserved behavior:
+- Shared content/deck preview wiring remains active.
+- Standard gameplay remains unseeded and uses separate pair selection and card-position shuffling.
+- Natural auto-completion still fires when all pairs are matched.
+- Manual End Round remains an early-exit path.
+- Round summary and development-only Skills Runtime Preview still appear after both completion paths.
+- Runtime preview remains `previewOnly: true`, keeps `completionType`, deck/category metadata, `soundPreference`, and `reducedMotion`, and logs `[skills-runtime-preview]`.
+
+Focused smoke results:
+- `/gaming/memory-match` loaded at desktop width.
+- 10-card `2nd-math-addition` board rendered with no horizontal overflow, large card targets, ARIA labels/state, hidden debug panel before end, manual End Round summary, runtime preview, and `completionType: manual_end`.
+- `/gaming/memory-match` loaded at mobile-ish width.
+- 20-card `k-uppercase-lowercase` board rendered with no horizontal overflow, large card targets, ARIA labels/state, hidden debug panel before end, auto-complete summary, runtime preview, and `completionType: auto_complete`.
+- Focused smoke observed exactly two `[skills-runtime-preview]` logs for two completed rounds.
+- No `/api/skills`, Supabase, or `/rest/v1` requests were observed.
+
+Validation:
+- `cmd /c npm run lint` passed non-interactively with existing warnings.
+- `cmd /c npm run build` passed.
+- `cmd /c npx tsc --noEmit --pretty false` passed.
+
+Recommended next implementation checkpoint:
+- Implementation Checkpoint 12I - Focused Memory Match visual/mobile QA/status pass, or pause for a merge/baseline checkpoint before additional content/UI packets.
+
+Exact resume instruction:
+Resume with Implementation Checkpoint 12I only if explicitly approved. Read `/docs/skills-games/integration/runtime-pilot-index.md`, `/docs/skills-games/integration/skills-game-content-data-strategy.md`, `/components/gaming/memory-match/MemoryMatchGame.tsx`, `/lib/skills/content/memory-match/memoryMatchCategories.ts`, `/lib/skills/content/memory-match/memoryMatchDeckPreview.ts`, and this notes file; preserve all current boundaries; keep `/gaming` routes intact; do not create API routes, Supabase migrations, dashboards, production writes, billing gates, route migration, landing page changes, Skills Hub visual redesign, Shape Shifter runtime, parent/teacher views, audible sound playback, assignment behavior, content expansion, or SessionTracker mounting; perform only the explicitly approved Memory Match QA/status pass or next scoped packet.

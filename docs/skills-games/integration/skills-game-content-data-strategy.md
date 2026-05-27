@@ -206,3 +206,31 @@ Checkpoint 12F post-expansion QA note:
   are matched.
 - Future visual polish should make the board more mobile-friendly and
   child-friendly.
+
+Checkpoint 12G learner-flow note:
+
+- Memory Match now supports natural auto-completion when all active pairs are
+  matched.
+- End Round remains available as a manual early-exit option before all pairs are
+  matched.
+- Runtime preview works for both `auto_complete` and `manual_end` completion
+  paths.
+- No backend/API/Supabase/dashboard/route/assignment behavior or content
+  expansion was added.
+- Future visual polish should still make the board more mobile-friendly and
+  child-friendly.
+
+Checkpoint 12H visual/mobile presentation note:
+
+- Memory Match received learner-facing board presentation polish after shared
+  content wiring and natural auto-complete were in place.
+- The setup panel, progress strip, responsive board grid, and card states were
+  refined for desktop, tablet, and mobile-sized screens.
+- Cards now have larger touch targets, clearer face-down/revealed/matched
+  states, visible focus styling, ARIA state, and reduced-motion-safe transition
+  behavior.
+- Shared content selection, unseeded pair selection, separate card-position
+  shuffling, auto-complete, manual End Round, and local runtime preview behavior
+  were preserved.
+- No new content records, assignment behavior, backend/API/Supabase/dashboard
+  work, or route migration was added.

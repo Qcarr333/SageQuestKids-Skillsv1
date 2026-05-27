@@ -50,6 +50,7 @@ agents. This is not the full integration contract and not a long handoff.
 - 12D: Memory Match shared-content QA and status pass.
 - 12E: Memory Match small shared local content expansion packet.
 - 12F: Memory Match post-expansion QA and status pass.
+- 12G: Memory Match natural auto-complete and manual early-exit behavior.
 
 ## Current Baseline
 
@@ -206,6 +207,23 @@ observed. `k-beginning-sound` and `2nd-math-addition-8s` remain
 guided/future-preview categories rather than standard UI categories, but their
 eligible pools support the current card-count options.
 
+Checkpoint 12G adds natural Memory Match completion. The game now completes
+automatically when all active pairs are matched, while End Round remains a
+manual early-exit option. Runtime previews include `completionType` with
+`auto_complete` or `manual_end`, and the preview flow still logs exactly once
+per completed round in focused QA. No backend/API/Supabase/dashboard/route or
+assignment behavior was added.
+
+Checkpoint 12H polishes the Memory Match learner-facing board presentation.
+The ready state now uses a cleaner setup panel, the active round shows progress
+and board context, and cards use a responsive two-to-five-column grid with
+larger tap targets, visible focus states, ARIA state, clearer face-down,
+revealed, and matched visuals, and reduced-motion-safe transitions. Shared
+content wiring, unseeded randomization, natural auto-complete, manual End
+Round, local runtime preview, and `/gaming/memory-match` routing were preserved.
+No content expansion, backend/API/Supabase/dashboard/route migration, or
+assignment behavior was added.
+
 ## Recommended Next Checkpoints
 
 - 11: Continue additional runtime pilots using the game build packet template.
@@ -229,5 +247,9 @@ eligible pools support the current card-count options.
   learner-experience polish packet.
 - 12G: Scoped Memory Match learner-experience polish, such as natural
   auto-completion and mobile-friendly board presentation, if approved.
+- 12H: Focused Memory Match learner-flow QA/status pass, or begin mobile-friendly
+  board presentation polish if explicitly approved.
+- 12I: Focused Memory Match visual/mobile QA/status pass, or pause for a merge
+  baseline before additional content/UI packets.
 - Future content expansion planning for one approved game, with no backend work
   unless explicitly scoped.
