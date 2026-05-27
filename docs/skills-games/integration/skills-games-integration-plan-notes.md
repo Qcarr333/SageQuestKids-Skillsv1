@@ -2923,3 +2923,440 @@ Recommended next implementation checkpoint:
 
 Exact resume instruction:
 Resume with Implementation Checkpoint 11G only if explicitly approved. Read `/docs/skills-games/integration/runtime-pilot-index.md`, `/docs/skills-games/integration/game-build-packet-template.md`, `/lib/skills/runtime/README.md`, and this notes file; preserve all current boundaries; keep `/gaming` routes intact; do not create API routes, Supabase migrations, dashboards, production writes, billing gates, route migration, landing page changes, Skills Hub visual redesign, Shape Shifter runtime, parent/teacher views, audible sound playback, content expansion, or SessionTracker mounting; and apply the approved packet type to one approved target game only.
+
+## Implementation Checkpoint 12A - Shared Skills Content Bank Skeleton + Selector Randomization Tests
+
+Status: Complete.
+
+Scope guard:
+- Local content architecture only.
+- Small seed content only.
+- Selector/randomization helper validation only.
+- No game UI changes, live Memory Match gameplay changes, runtime behavior changes, API routes, Supabase writes, Supabase migrations, dashboards, route migration, Skills Hub redesign, SessionTracker, audible sound playback, or lint warning reduction.
+
+Files created:
+- `/lib/skills/content/types.ts`
+- `/lib/skills/content/index.ts`
+- `/lib/skills/content/math/mathContent.ts`
+- `/lib/skills/content/literacy/literacyContent.ts`
+- `/lib/skills/content/science/scienceContent.ts`
+- `/lib/skills/content/social-studies/socialStudiesContent.ts`
+- `/lib/skills/content/selectors/contentFilters.ts`
+- `/lib/skills/content/selectors/randomization.ts`
+- `/lib/skills/content/selectors/contentSelectionPreview.ts`
+- `/lib/skills/content/adapters/memoryMatchContentAdapter.ts`
+
+Files changed:
+- `/docs/skills-games/integration/skills-game-content-data-strategy.md`
+- `/docs/skills-games/integration/runtime-pilot-index.md`
+- `/docs/skills-games/integration/skills-games-integration-plan-notes.md`
+
+Content bank summary:
+- Added reusable `SkillContentDomain`, `SkillGradeLevel`, `SkillContentDifficulty`, `SkillContentDisplayType`, and `SkillContentItem` types.
+- Added small local seed banks for math, literacy, science, and social studies.
+- Added math 2nd grade addition examples with `focusValue: 8`, including `math-2-add-8-0`, `math-2-add-8-1`, and `math-2-add-8-2`, plus one non-8 addition example for exclusion checks.
+- Added Kindergarten literacy uppercase/lowercase, picture/word, and beginning sound examples.
+- Added simple science and social studies term/definition examples.
+
+Selector and randomization summary:
+- `filterSkillContent(...)` supports filtering by domain, gradeLevel, skillCategory, locale, difficulty, tags, and metadata.
+- `filterByMetadataValue(...)` supports focused metadata checks such as `focusValue = 8`.
+- `getEligibleSkillContent(...)` wraps the standard filter path for future game integration.
+- `shuffleItems(...)`, `takeRandomItems(...)`, and `shuffleCards(...)` support unseeded normal gameplay.
+- `takeSeededItems(...)`, `shuffleSeededCards(...)`, and `createSeededRandom(...)` support deterministic QA/debug behavior.
+- Pair selection and card-position shuffling are kept separate.
+
+Memory Match adapter summary:
+- Converts selected `SkillContentItem` records into Memory Match pairs.
+- Math records use `equation_answer`; other domains use `prompt_answer`.
+- Converts pairs into prompt/answer cards.
+- Supports unseeded card-position shuffling for normal gameplay.
+- Supports seeded shuffle for QA/debug only.
+- Not wired into the live Memory Match game yet.
+
+Validation coverage:
+- Lightweight validation helper in `/lib/skills/content/selectors/contentSelectionPreview.ts` checks 2nd grade math addition filtering, `focusValue = 8` filtering, same-seed deterministic order, different-seed alternate order, unseeded selection availability, separate pair/card shuffle behavior, unseeded card-order variation, and index-export coverage.
+
+Future assignment note:
+- Future assignment mode may use category + parameter/value + card count + due date, for example Math Addition + Value 8s + Card Count 16 + Due Date Friday.
+- Future assignment mode may use stable seed/config for consistent student practice and analytics.
+- No assignment UI, assignment backend, dashboard behavior, or production persistence was implemented.
+
+Known limitations:
+- The content skeleton is local-first and database-ready, but not connected to live gameplay.
+- Seed banks are intentionally small.
+- It does not replace game-specific layout/task banks yet.
+- Standard Skills Hub Memory Match randomization remains a future wiring checkpoint.
+
+Recommended next implementation checkpoint:
+- Implementation Checkpoint 12B - Wire Memory Match standard Skills Hub gameplay to the shared content bank using unseeded pair selection and separate card-position shuffling, while preserving existing runtime behavior and keeping assignment mode future-only.
+
+Exact resume instruction:
+Resume with Implementation Checkpoint 12B only if explicitly approved. Read `/docs/skills-games/integration/runtime-pilot-index.md`, `/docs/skills-games/integration/skills-game-content-data-strategy.md`, `/docs/skills-games/integration/game-build-packet-template.md`, `/lib/skills/content/index.ts`, `/lib/skills/content/adapters/memoryMatchContentAdapter.ts`, and this notes file; preserve all current boundaries; keep `/gaming` routes intact; do not create API routes, Supabase migrations, dashboards, production writes, billing gates, route migration, landing page changes, Skills Hub visual redesign, Shape Shifter runtime, parent/teacher views, audible sound playback, or SessionTracker mounting; wire Memory Match only if the checkpoint explicitly approves live gameplay integration; use unseeded standard gameplay selection and separate card-position shuffling; keep assignment mode future-only.
+
+## Implementation Checkpoint 12B - Memory Match Content Config + Local Deck Preview
+
+Status: Complete.
+
+Scope guard:
+- Memory Match content configuration only.
+- Local preview/helper only.
+- No live Memory Match UI changes, live gameplay changes, runtime behavior changes, API routes, Supabase writes, Supabase migrations, dashboards, route migration, Skills Hub redesign, SessionTracker, audible sound playback, lint warning reduction, or assignment dashboard behavior.
+
+Files created:
+- `/lib/skills/content/memory-match/memoryMatchCategories.ts`
+- `/lib/skills/content/memory-match/memoryMatchDeckPreview.ts`
+- `/lib/skills/content/memory-match/index.ts`
+
+Files changed:
+- `/lib/skills/content/index.ts`
+- `/docs/skills-games/integration/skills-game-content-data-strategy.md`
+- `/docs/skills-games/integration/runtime-pilot-index.md`
+- `/docs/skills-games/integration/skills-games-integration-plan-notes.md`
+
+Category configs added:
+- `k-uppercase-lowercase`: standard game, low ambiguity, literacy uppercase/lowercase.
+- `k-picture-word`: standard game, low ambiguity, literacy picture/word matching.
+- `k-beginning-sound`: guided-only, medium ambiguity, with future rule to avoid duplicate beginning sounds in a round.
+- `2nd-math-addition`: standard game, low ambiguity, math addition.
+- `2nd-math-addition-8s`: standard-game preview/future assignment-style focus category, low ambiguity, math addition filtered by `metadata.focusValue = 8`.
+
+Deck preview behavior:
+- `createMemoryMatchDeckPreview(...)` accepts `categoryId`, requested card count, optional seed, and optional card-shuffle toggle.
+- Category lookup maps game-facing categories to shared content filters.
+- Shared content is filtered through `getEligibleSkillContent(...)`.
+- Requested card count maps to pair count with `mapCardCountToPairCount(...)`.
+- Selected content is converted into Memory Match pairs and then cards.
+- Card positions are shuffled separately from pair selection.
+- Unseeded preview is the default for normal gameplay preview.
+- Seeded preview is deterministic only when a seed is passed for QA/debugging or future assignment stability.
+
+Preview validation coverage:
+- Category ID lookup.
+- K uppercase/lowercase records pull only matching literacy records.
+- 2nd grade math addition pulls only matching math addition records.
+- 2nd grade math addition 8s pulls only `focusValue = 8` records.
+- Card-count mapping: 10 cards = 5 pairs, 12 cards = 6 pairs, 16 cards = 8 pairs, 20 cards = 10 pairs.
+- Pair selection and card shuffling are separate.
+- Seeded preview is stable for QA.
+- Unseeded preview is available for normal gameplay.
+
+New content pickup rule:
+- New records are included when exported through their subject content bank and `/lib/skills/content/index.ts`.
+- New Memory Match categories can point at those records by adding a category config with the correct shared filters.
+
+Known limitations:
+- The deck preview layer is not wired into `/gaming/memory-match` yet.
+- Seed content is intentionally small, so requested card counts can exceed available pairs until content expansion happens.
+- Assignment mode is documented as a future constraint only; no dashboard, backend, or persistence work exists.
+
+Recommended next implementation checkpoint:
+- Implementation Checkpoint 12C - Wire live Memory Match standard gameplay to the local deck preview layer, preserving runtime behavior and using unseeded standard-game selection plus separate card-position shuffling. Keep assignment mode future-only.
+
+Exact resume instruction:
+Resume with Implementation Checkpoint 12C only if explicitly approved. Read `/docs/skills-games/integration/runtime-pilot-index.md`, `/docs/skills-games/integration/skills-game-content-data-strategy.md`, `/lib/skills/content/memory-match/memoryMatchCategories.ts`, `/lib/skills/content/memory-match/memoryMatchDeckPreview.ts`, `/lib/skills/content/adapters/memoryMatchContentAdapter.ts`, and this notes file; preserve all current boundaries; keep `/gaming` routes intact; do not create API routes, Supabase migrations, dashboards, production writes, billing gates, route migration, landing page changes, Skills Hub visual redesign, Shape Shifter runtime, parent/teacher views, audible sound playback, or SessionTracker mounting; if approved, wire only standard Memory Match gameplay to the local preview layer; use unseeded standard gameplay selection and separate card-position shuffling; keep assignment mode future-only.
+
+## Implementation Checkpoint 12C - Wire Memory Match Standard Gameplay to Shared Content Deck Preview
+
+Status: Complete.
+
+Scope guard:
+- Memory Match only.
+- Standard game mode only.
+- Local-only shared content/deck preview layer.
+- No assignment dashboard behavior, assignment backend, API routes, Supabase writes, Supabase migrations, dashboards, route migration, Skills Hub redesign, SessionTracker, audible sound playback, lint warning reduction, or large content expansion.
+
+Files changed:
+- `/components/gaming/memory-match/MemoryMatchGame.tsx`
+- `/docs/skills-games/integration/skills-game-content-data-strategy.md`
+- `/docs/skills-games/integration/runtime-pilot-index.md`
+- `/docs/skills-games/integration/skills-games-integration-plan-notes.md`
+
+Live Memory Match wiring summary:
+- Round start now calls `createMemoryMatchDeckPreview(...)` instead of the old component-local `getPairs(...)` path.
+- The game uses shared local content filtered by Memory Match category config.
+- Generated cards from the preview layer become the active board cards.
+- Existing card flip/match logic remains intact.
+- Existing runtime calls remain intact: `beginRound`, `pauseRound`, `resumeRound`, `endRound`, local payload preview, `[skills-runtime-preview]`, and development-only `SkillsRuntimeDebugPanel`.
+- Normal gameplay does not pass a seed.
+
+Category/card count behavior:
+- Ready state includes a category selector powered by standard-game Memory Match categories.
+- Ready state includes a card-count selector using the selected category's allowed counts.
+- Default category is `2nd-math-addition`.
+- Current standard categories are `2nd-math-addition`, `k-uppercase-lowercase`, and `k-picture-word`.
+- The shared seed content remains intentionally small, so requested card counts may exceed available pairs until content expansion.
+
+Runtime preview metadata added:
+- `selectedCategoryId`
+- `selectedCategoryLabel`
+- `requestedCardCount`
+- `resolvedCardCount`
+- `selectedPairCount`
+- `availablePairCount`
+- `pairSelectionMode`
+- `cardShuffleMode`
+- `contentIds`
+
+Randomization result:
+- Standard gameplay uses unseeded pair selection and separate unseeded card-position shuffling.
+- Focused randomization smoke started five normal boards for `2nd-math-addition`, used Hint Reveal only for test inspection, and observed five unique card orders.
+- This confirms the first board is not always identical and a pair such as `8 + 4 -> 12` does not always land in the same board position.
+
+Focused route smoke:
+- `/gaming/memory-match` loaded.
+- Category selector worked.
+- Card-count selector worked.
+- Start worked.
+- Shared-content cards appeared.
+- A generated math pair matched successfully and advanced the match counter.
+- End Round worked.
+- Normal round summary appeared.
+- Development-only Skills Runtime Preview appeared after round end and was hidden before round end.
+- Preview remained `previewOnly: true` with canonical `memory_match` identity, `sessionId`, `roundId`, `soundPreference`, `reducedMotion`, and selected category/deck metadata.
+- `[skills-runtime-preview]` logged.
+- No `/api/skills`, Supabase, or `/rest/v1` requests were observed.
+
+New content pickup rule:
+- New records are eligible when exported through the appropriate subject bank and `/lib/skills/content/index.ts`.
+- Memory Match can use them when a category config points to them through shared filters.
+
+Known limitations:
+- Assignment mode remains future-only.
+- No assignment UI, backend, dashboard behavior, or stable assignment seed behavior was implemented.
+- Current seed banks are small and should be expanded before relying on larger card-count settings.
+
+Recommended next implementation checkpoint:
+- Implementation Checkpoint 12D - Focused Memory Match content QA/status pass, then decide whether the next scoped packet should be small content expansion or Memory Match visual/mobile redesign.
+
+Exact resume instruction:
+Resume with Implementation Checkpoint 12D only if explicitly approved. Read `/docs/skills-games/integration/runtime-pilot-index.md`, `/docs/skills-games/integration/skills-game-content-data-strategy.md`, `/lib/skills/content/memory-match/memoryMatchCategories.ts`, `/lib/skills/content/memory-match/memoryMatchDeckPreview.ts`, `/components/gaming/memory-match/MemoryMatchGame.tsx`, and this notes file; preserve all current boundaries; keep `/gaming` routes intact; do not create API routes, Supabase migrations, dashboards, production writes, billing gates, route migration, landing page changes, Skills Hub visual redesign, Shape Shifter runtime, parent/teacher views, audible sound playback, assignment behavior, or SessionTracker mounting; focus on Memory Match content QA/status only unless a new implementation packet explicitly scopes more work.
+
+## Implementation Checkpoint 12D - Memory Match Shared Content QA + Status Pass
+
+Status: Complete.
+
+Scope guard:
+- QA and documentation only.
+- Memory Match only.
+- No new content expansion, UI redesign, mobile redesign, runtime behavior changes, API routes, Supabase writes, Supabase migrations, dashboards, route migration, Skills Hub redesign, assignment dashboard behavior, SessionTracker, audible sound playback, or lint warning reduction.
+
+Files changed:
+- `/docs/skills-games/integration/skills-game-content-data-strategy.md`
+- `/docs/skills-games/integration/runtime-pilot-index.md`
+- `/docs/skills-games/integration/skills-games-integration-plan-notes.md`
+
+QA target:
+- `/gaming/memory-match`
+
+QA results:
+- Route loads.
+- Category selector appears.
+- Card-count selector appears.
+- Standard categories are available: `k-uppercase-lowercase`, `k-picture-word`, and `2nd-math-addition`.
+- Default category is `2nd-math-addition`.
+- Default card count is `10`.
+- User can select another category.
+- User can select another card count.
+- Start Round works.
+- Cards render from shared content/deck preview data.
+- Cards can be flipped.
+- Matching still works and advances the match counter.
+- End Round works.
+- Normal round summary appears.
+- Development-only Skills Runtime Preview appears after round end.
+- Debug panel is hidden before round end.
+- Preview remains `previewOnly: true`.
+- `moduleId/gameKey` remain `memory_match`.
+- `sessionId` and `roundId` exist.
+- Metadata includes `soundPreference` and `reducedMotion`.
+- Metadata includes selected category/deck fields: `selectedCategoryId`, `selectedCategoryLabel`, `requestedCardCount`, `resolvedCardCount`, `selectedPairCount`, `availablePairCount`, `pairSelectionMode`, `cardShuffleMode`, and `contentIds`.
+- Console logs `[skills-runtime-preview]`.
+- Network shows no `/api/skills`, Supabase, or `/rest/v1` calls.
+
+Randomization QA:
+- Started five normal unseeded rounds with the same category/card count.
+- Observed five unique board orders.
+- Confirmed the first board is not always identical.
+- Confirmed pair selection and card placement are separate.
+- Confirmed the same card can land in different board positions across starts.
+- Confirmed seeded behavior remains helper-only; no seed UI is exposed during normal gameplay.
+
+Content pickup QA:
+- New exported records will be picked up when added to the appropriate subject bank and exported through `/lib/skills/content/index.ts`.
+- Memory Match categories will include those records when their shared filters match.
+- No large new content was added in this checkpoint.
+
+Gameplay-completion note:
+- Current runtime QA uses End Round to force the summary and preview payload.
+- Future polished learner experience should support automatic completion when all Memory Match pairs are naturally matched, while keeping End Round as an early-exit option.
+- Auto-complete was not implemented in this checkpoint.
+
+Known limitations:
+- Current seed content is intentionally small.
+- Larger content pools are required before final game polish.
+- Assignment mode remains future-only.
+
+Validation:
+- `cmd /c npm run lint` passed non-interactively with existing warnings.
+- `cmd /c npm run build` passed.
+- `cmd /c npx tsc --noEmit --pretty false` passed.
+
+Recommended next implementation checkpoint:
+- Implementation Checkpoint 12E - Memory Match content expansion packet, focused on adding enough local shared content to support selected category/card-count combinations.
+- Alternative: learner-experience polish packet for natural auto-completion and mobile-friendly board presentation, if explicitly approved.
+
+Exact resume instruction:
+Resume with Implementation Checkpoint 12E only if explicitly approved. Read `/docs/skills-games/integration/runtime-pilot-index.md`, `/docs/skills-games/integration/skills-game-content-data-strategy.md`, `/lib/skills/content/memory-match/memoryMatchCategories.ts`, `/lib/skills/content/memory-match/memoryMatchDeckPreview.ts`, `/components/gaming/memory-match/MemoryMatchGame.tsx`, and this notes file; preserve all current boundaries; keep `/gaming` routes intact; do not create API routes, Supabase migrations, dashboards, production writes, billing gates, route migration, landing page changes, Skills Hub visual redesign, Shape Shifter runtime, parent/teacher views, audible sound playback, assignment behavior, or SessionTracker mounting; if approved, expand only local shared Memory Match content or perform only the explicitly scoped learner-experience polish.
+
+## Implementation Checkpoint 12E - Memory Match Small Content Expansion Packet
+
+Status: Complete.
+
+Scope guard:
+- Shared local content expansion only.
+- Memory Match category support only.
+- No UI redesign, mobile redesign, runtime behavior changes, API routes, Supabase writes, Supabase migrations, dashboards, route migration, Skills Hub redesign, assignment dashboard behavior, SessionTracker, audible sound playback, or lint warning reduction.
+
+Files changed:
+- `/lib/skills/content/literacy/literacyContent.ts`
+- `/lib/skills/content/math/mathContent.ts`
+- `/lib/skills/content/selectors/contentSelectionPreview.ts`
+- `/docs/skills-games/integration/skills-game-content-data-strategy.md`
+- `/docs/skills-games/integration/runtime-pilot-index.md`
+- `/docs/skills-games/integration/skills-games-integration-plan-notes.md`
+
+Content added by category:
+- `k-uppercase-lowercase`: full A-Z uppercase/lowercase set, 26 records, stable `lit-k-case-[letter]` IDs.
+- `k-picture-word`: 20 simple picture/word vocabulary records: apple, ball, book, car, cat, cup, dog, fish, hat, leaf, moon, shoe, star, sun, tree, boat, cake, door, frog, and kite.
+- `k-beginning-sound`: 12 guided/future-sensitive records with unique beginning letters: A/apple, B/ball, C/cat, D/dog, F/fish, H/hat, K/kite, L/leaf, M/moon, S/sun, T/tree, and Z/zip.
+- `2nd-math-addition`: 19 addition records total.
+- `2nd-math-addition-8s`: 13 focus-8 records from `0 + 8` through `12 + 8`.
+
+Eligible record counts by Memory Match category:
+- `k-uppercase-lowercase`: 26 eligible pairs.
+- `k-picture-word`: 20 eligible pairs.
+- `k-beginning-sound`: 12 eligible pairs.
+- `2nd-math-addition`: 19 eligible pairs.
+- `2nd-math-addition-8s`: 13 eligible pairs.
+
+Card-count support:
+- `k-uppercase-lowercase`: 10, 12, 16, and 20 cards fully supported.
+- `k-picture-word`: 10, 12, 16, and 20 cards fully supported.
+- `k-beginning-sound`: 10, 12, 16, and 20 cards fully supported, but category remains guided/future-sensitive.
+- `2nd-math-addition`: 10, 12, 16, and 20 cards fully supported.
+- `2nd-math-addition-8s`: 10, 12, 16, and 20 cards fully supported.
+
+Content pickup:
+- New records are exported through the existing subject bank arrays, so `/lib/skills/content/index.ts` picks them up automatically.
+- Existing Memory Match category filters can now draw from the expanded local pools without game/runtime changes.
+
+Focused Memory Match smoke:
+- `/gaming/memory-match` loaded.
+- Category selector appeared with `k-uppercase-lowercase`, `k-picture-word`, and `2nd-math-addition`.
+- Card-count selector appeared with `10`, `12`, `16`, and `20`.
+- Default category remained `2nd-math-addition`.
+- Default card count remained `10`.
+- `k-uppercase-lowercase` produced a 20-card playable board.
+- `k-picture-word` produced a 20-card playable board.
+- `2nd-math-addition` produced a 20-card playable board.
+- `2nd-math-addition-8s` has 13 eligible focus-8 records, enough for at least a 10-card board and enough for all current 10/12/16/20-card options.
+- Randomization smoke produced five unique board orders across five starts.
+- Round summary and development-only runtime preview still appeared.
+- Preview remained `previewOnly` and included deck metadata.
+- No `/api/skills`, Supabase, or `/rest/v1` calls were observed.
+
+Known limitations:
+- Beginning sound remains guided/future-sensitive because duplicate-sound and ambiguity rules are still future work.
+- This is still local-first content only; no backend content loading or authoring workflow exists.
+- This checkpoint does not add auto-complete, UI polish, mobile redesign, assignment mode, or sound playback.
+
+Recommended next implementation checkpoint:
+- Implementation Checkpoint 12F - Focused Memory Match post-expansion QA/status pass.
+- Alternative: a scoped learner-experience polish packet for natural auto-completion and mobile-friendly board presentation.
+
+Exact resume instruction:
+Resume with Implementation Checkpoint 12F only if explicitly approved. Read `/docs/skills-games/integration/runtime-pilot-index.md`, `/docs/skills-games/integration/skills-game-content-data-strategy.md`, `/lib/skills/content/literacy/literacyContent.ts`, `/lib/skills/content/math/mathContent.ts`, `/lib/skills/content/memory-match/memoryMatchCategories.ts`, `/lib/skills/content/memory-match/memoryMatchDeckPreview.ts`, `/components/gaming/memory-match/MemoryMatchGame.tsx`, and this notes file; preserve all current boundaries; keep `/gaming` routes intact; do not create API routes, Supabase migrations, dashboards, production writes, billing gates, route migration, landing page changes, Skills Hub visual redesign, Shape Shifter runtime, parent/teacher views, audible sound playback, assignment behavior, or SessionTracker mounting; focus on Memory Match post-expansion QA/status only unless a new implementation packet explicitly scopes more work.
+
+## Implementation Checkpoint 12F - Memory Match Post-Expansion QA + Status Pass
+
+Status: Complete.
+
+Scope guard:
+- QA and documentation only.
+- Memory Match only.
+- No new content expansion, UI redesign, mobile redesign, runtime behavior changes, API routes, Supabase writes, Supabase migrations, dashboards, route migration, Skills Hub redesign, assignment dashboard behavior, SessionTracker, audible sound playback, or lint warning reduction.
+
+Files changed:
+- `/docs/skills-games/integration/skills-game-content-data-strategy.md`
+- `/docs/skills-games/integration/runtime-pilot-index.md`
+- `/docs/skills-games/integration/skills-games-integration-plan-notes.md`
+
+QA target:
+- `/gaming/memory-match`
+
+Live standard-game QA results:
+- Route loads.
+- Category selector appears.
+- Card-count selector appears.
+- Exposed standard categories are available: `k-uppercase-lowercase`, `k-picture-word`, and `2nd-math-addition`.
+- Card-count options are available: `10`, `12`, `16`, and `20`.
+- Default category remains `2nd-math-addition`.
+- Default card count remains `10`.
+- Each exposed standard category can start a round.
+- Each exposed standard category can produce playable 10, 12, 16, and 20-card boards.
+- Cards render from shared local content.
+- Cards can be flipped.
+- End Round works.
+- Normal round summary appears.
+- Development-only Skills Runtime Preview appears after round end.
+- Debug panel is hidden before round end.
+- Preview remains `previewOnly: true`.
+- `moduleId/gameKey` remain `memory_match`.
+- `sessionId` and `roundId` exist.
+- Metadata includes `soundPreference`, `reducedMotion`, and selected category/deck metadata.
+- Console logs `[skills-runtime-preview]`.
+- Network shows no `/api/skills`, Supabase, or `/rest/v1` calls.
+
+Category QA results:
+- `k-uppercase-lowercase`: 10, 12, 16, and 20-card boards all rendered the expected number of cards and remained playable.
+- `k-picture-word`: 10, 12, 16, and 20-card boards all rendered the expected number of cards and remained playable.
+- `2nd-math-addition`: 10, 12, 16, and 20-card boards all rendered the expected number of cards and remained playable.
+- `k-beginning-sound`: 12 eligible pairs in shared content and remains guided/future-sensitive by config, not exposed in standard gameplay.
+- `2nd-math-addition-8s`: 13 eligible focus-8 pairs in shared content and remains a future-preview/future-assignment category by config, not exposed in standard gameplay.
+
+Card-count support results:
+- `k-uppercase-lowercase`: 26 eligible pairs; supports 10, 12, 16, and 20 cards.
+- `k-picture-word`: 20 eligible pairs; supports 10, 12, 16, and 20 cards.
+- `k-beginning-sound`: 12 eligible pairs; supports 10, 12, 16, and 20 cards, but remains guided/future-sensitive.
+- `2nd-math-addition`: 19 eligible records; supports 10, 12, 16, and 20 cards.
+- `2nd-math-addition-8s`: 13 `focusValue: 8` records; supports 10, 12, 16, and 20 cards.
+
+Randomization QA:
+- Started five normal unseeded 20-card `2nd-math-addition` boards.
+- Observed five unique board orders.
+- Confirmed the first board is not always identical.
+- Confirmed the same card can land in different board positions.
+- Confirmed pair selection and card-position shuffling remain separate.
+- Confirmed seeded behavior remains helper-only and no seed UI is exposed in normal gameplay.
+
+Content pickup QA:
+- New records are picked up through the subject banks and `/lib/skills/content/index.ts`.
+- Existing Memory Match category filters draw from those exported records.
+
+Future polish notes:
+- Assignment mode remains future-only.
+- Future learner-facing polish should add automatic completion when all pairs are matched.
+- Future visual polish should make the board mobile-friendly and more child-friendly.
+
+Validation:
+- `cmd /c npm run lint` passed non-interactively with existing warnings.
+- `cmd /c npm run build` passed.
+- `cmd /c npx tsc --noEmit --pretty false` passed.
+
+Recommended next implementation checkpoint:
+- Implementation Checkpoint 12G - Scoped Memory Match learner-experience polish, such as automatic completion after all pairs match and a mobile-friendlier board presentation.
+- Alternative: return to broader Skills runtime/content rollout with a new approved packet.
+
+Exact resume instruction:
+Resume with Implementation Checkpoint 12G only if explicitly approved. Read `/docs/skills-games/integration/runtime-pilot-index.md`, `/docs/skills-games/integration/skills-game-content-data-strategy.md`, `/lib/skills/content/memory-match/memoryMatchCategories.ts`, `/lib/skills/content/memory-match/memoryMatchDeckPreview.ts`, `/components/gaming/memory-match/MemoryMatchGame.tsx`, and this notes file; preserve all current boundaries; keep `/gaming` routes intact; do not create API routes, Supabase migrations, dashboards, production writes, billing gates, route migration, landing page changes, Skills Hub visual redesign, Shape Shifter runtime, parent/teacher views, audible sound playback, assignment behavior, or SessionTracker mounting; implement only the explicitly approved Memory Match learner-experience polish or perform only the approved next packet.

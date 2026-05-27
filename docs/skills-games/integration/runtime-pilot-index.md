@@ -43,6 +43,13 @@ agents. This is not the full integration contract and not a long handoff.
 - 11D: Target Tracker Adventure local runtime pilot.
 - 11E: Bug Trail Maze local runtime pilot.
 - 11F: Seven-pilot QA and runtime rollout status update.
+- 12A: Shared Skills content-bank skeleton and selector randomization tests.
+- 12B: Memory Match content category config and local deck preview helper.
+- 12C: Live Memory Match standard gameplay wired to shared local content deck
+  preview.
+- 12D: Memory Match shared-content QA and status pass.
+- 12E: Memory Match small shared local content expansion packet.
+- 12F: Memory Match post-expansion QA and status pass.
 
 ## Current Baseline
 
@@ -130,6 +137,75 @@ frame-by-frame movement arrays.
 - `cmd /c npm run build` passes.
 - `cmd /c npm run lint` passes non-interactively with existing warnings.
 
+## Shared Content Foundation
+
+Checkpoint 12A adds a local-first, database-ready content skeleton under
+`/lib/skills/content`.
+
+- Shared types: `/lib/skills/content/types.ts`
+- Subject seed banks: math, literacy, science, and social studies
+- Selectors: `/lib/skills/content/selectors/contentFilters.ts`
+- Randomization: `/lib/skills/content/selectors/randomization.ts`
+- Memory Match adapter:
+  `/lib/skills/content/adapters/memoryMatchContentAdapter.ts`
+- Lightweight validation preview:
+  `/lib/skills/content/selectors/contentSelectionPreview.ts`
+
+The content layer is not wired into live gameplay yet. It is intended to support
+future Memory Match standard Skills Hub gameplay and future assignment-driven
+practice. Normal gameplay should use unseeded pair selection and separate card
+position shuffling; seeded selection is reserved for QA/debugging and future
+stable assignment behavior.
+
+Checkpoint 12B adds Memory Match-specific category and deck-preview helpers:
+
+- Category config:
+  `/lib/skills/content/memory-match/memoryMatchCategories.ts`
+- Deck preview:
+  `/lib/skills/content/memory-match/memoryMatchDeckPreview.ts`
+- Barrel export:
+  `/lib/skills/content/memory-match/index.ts`
+
+The preview helper accepts a `categoryId`, requested card count, and optional
+seed. It filters shared content, maps card count to pair count, selects pairs,
+converts pairs to cards, and shuffles card positions separately from pair
+selection. It remains local-only and is not connected to live Memory Match
+gameplay.
+
+Checkpoint 12C wires `/gaming/memory-match` standard gameplay to the local deck
+preview layer. The live game now uses category/card-count config, unseeded pair
+selection, and separate unseeded card-position shuffling. Assignment mode remains
+future-only, and no backend/API/Supabase/dashboard/route behavior was added.
+
+Checkpoint 12D QA confirms the shared-content Memory Match path loads, exposes
+category and card-count selectors, starts from shared content, preserves matching
+and round summary behavior, emits the local runtime preview with deck metadata,
+and makes no backend/API/Supabase/REST requests. Randomization QA confirmed five
+normal starts with the same category/card count produced five unique board
+orders. Future polish should add natural auto-completion when all pairs are
+matched; current QA still uses End Round to force summary/preview validation.
+
+Checkpoint 12E expands the shared local content pools for existing Memory Match
+categories:
+
+- `k-uppercase-lowercase`: 26 pairs, supports 10/12/16/20-card boards.
+- `k-picture-word`: 20 pairs, supports 10/12/16/20-card boards.
+- `k-beginning-sound`: 12 guided/future-sensitive pairs, supports
+  10/12/16/20-card boards.
+- `2nd-math-addition`: 19 pairs, supports 10/12/16/20-card boards.
+- `2nd-math-addition-8s`: 13 focus-8 pairs, supports 10/12/16/20-card boards.
+
+No assignment/dashboard/backend/route/runtime behavior changed.
+
+Checkpoint 12F verifies the post-expansion Memory Match path. Live standard
+gameplay categories `k-uppercase-lowercase`, `k-picture-word`, and
+`2nd-math-addition` all produced playable 10, 12, 16, and 20-card boards.
+Randomization still produced different board orders across starts, runtime
+preview metadata remained intact, and no backend/API/Supabase/REST traffic was
+observed. `k-beginning-sound` and `2nd-math-addition-8s` remain
+guided/future-preview categories rather than standard UI categories, but their
+eligible pools support the current card-count options.
+
 ## Recommended Next Checkpoints
 
 - 11: Continue additional runtime pilots using the game build packet template.
@@ -140,5 +216,18 @@ frame-by-frame movement arrays.
   approved runtime pilot with the packet template.
 - 11G: Continue one approved runtime pilot with the packet template, or pause
   runtime rollout for a cleanup/merge checkpoint.
+- 12B: Wire Memory Match to the shared content bank for standard Skills Hub
+  gameplay only, preserving current runtime behavior and keeping assignment
+  mode future-only.
+- 12C: Wire live Memory Match standard gameplay to the local deck preview layer,
+  using unseeded standard-game selection and separate card-position shuffling.
+- 12D: Focused Memory Match content QA/status pass, then decide between a small
+  content expansion checkpoint or a visual/mobile redesign packet.
+- 12E: Memory Match content expansion packet, or 12E-alt Memory Match
+  learner-experience polish packet, depending on priority.
+- 12F: Focused Memory Match post-expansion QA/status pass, or begin a scoped
+  learner-experience polish packet.
+- 12G: Scoped Memory Match learner-experience polish, such as natural
+  auto-completion and mobile-friendly board presentation, if approved.
 - Future content expansion planning for one approved game, with no backend work
   unless explicitly scoped.

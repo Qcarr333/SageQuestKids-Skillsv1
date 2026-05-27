@@ -12,27 +12,74 @@ import { logSkillPayloadPreview } from '@/lib/skills/runtime/skillsPayloadPrevie
 import type {
   SkillDifficulty,
   SkillPayloadPreview,
+  SkillRoundResultMetadata,
 } from '@/lib/skills/runtime/skillsRuntimeTypes';
-import { getPairs } from './pairs';
-import { MatchCard, MemoryGrade, MemoryPair } from './types';
+import {
+  createMemoryMatchDeckPreview,
+  getMemoryMatchCategory,
+  getStandardMemoryMatchCategories,
+} from '@/lib/skills/content/memory-match';
+import type { MemoryMatchCategoryConfig } from '@/lib/skills/content/memory-match';
+import type { SkillContentItem, SkillGradeLevel } from '@/lib/skills/content';
+import { MatchCard, MemoryGrade } from './types';
 import { RoundSummary } from './RoundSummary';
 
 const GAME_KEY = 'memory_match';
+const DEFAULT_MEMORY_MATCH_CATEGORY_ID = '2nd-math-addition';
+const STANDARD_MEMORY_MATCH_CATEGORIES = getStandardMemoryMatchCategories();
 
-function getPairCountForGrade(grade: MemoryGrade) {
-  if (grade === 'Kindergarten') return 2;
-  if (grade === '1st' || grade === '2nd') return 4;
-  return 6;
+type MemoryMatchDeckMetadata = SkillRoundResultMetadata & {
+  selectedCategoryId: string;
+  selectedCategoryLabel: string;
+  requestedCardCount: number;
+  resolvedCardCount: number;
+  selectedPairCount: number;
+  availablePairCount: number;
+  pairSelectionMode: 'seeded' | 'unseeded';
+  cardShuffleMode: 'seeded' | 'unseeded' | 'disabled';
+  contentIds: string[];
+};
+
+function toSkillGradeLevel(grade: MemoryGrade): SkillGradeLevel {
+  return grade === 'Kindergarten' ? 'K' : grade;
 }
 
-function getRoundDifficulty(pairs: MemoryPair[]): SkillDifficulty {
-  const difficulties = new Set(pairs.map((pair) => pair.difficulty));
+function toMemoryGrade(gradeLevel: SkillGradeLevel): MemoryGrade {
+  return gradeLevel === 'K' ? 'Kindergarten' : gradeLevel;
+}
+
+function getCategoryOrDefault(categoryId: string) {
+  return (
+    getMemoryMatchCategory(categoryId) ??
+    getMemoryMatchCategory(DEFAULT_MEMORY_MATCH_CATEGORY_ID) ??
+    STANDARD_MEMORY_MATCH_CATEGORIES[0]
+  );
+}
+
+function getDefaultCategoryForGrade(grade: MemoryGrade) {
+  const skillGrade = toSkillGradeLevel(grade);
+  return (
+    STANDARD_MEMORY_MATCH_CATEGORIES.find((category) =>
+      category.gradeLevels.includes(skillGrade),
+    ) ?? getCategoryOrDefault(DEFAULT_MEMORY_MATCH_CATEGORY_ID)
+  );
+}
+
+function getContentDifficulty(items: SkillContentItem[]): SkillDifficulty {
+  const difficulties = new Set(items.map((item) => item.difficulty).filter(Boolean));
 
   if (difficulties.size === 1) {
-    return pairs[0]?.difficulty ?? 'grade_based';
+    return (items[0]?.difficulty ?? 'grade_based') as SkillDifficulty;
   }
 
   return 'grade_based';
+}
+
+function getCategoryMastery(category: MemoryMatchCategoryConfig) {
+  if (category.categoryId === 'k-uppercase-lowercase') return 'Letter case recall';
+  if (category.categoryId === 'k-picture-word') return 'Picture and word recall';
+  if (category.domain === 'math') return 'Equation and answer matching';
+  return 'Vocabulary and concept matching';
 }
 
 export function MemoryMatchGame() {
@@ -62,6 +109,12 @@ function MemoryMatchGameContent() {
     useState<SkillDifficulty>('grade_based');
   const [roundCategories, setRoundCategories] = useState<string[]>([]);
   const [roundPairTypes, setRoundPairTypes] = useState<string[]>([]);
+  const [selectedCategoryId, setSelectedCategoryId] = useState(
+    DEFAULT_MEMORY_MATCH_CATEGORY_ID,
+  );
+  const [requestedCardCount, setRequestedCardCount] = useState(10);
+  const [roundDeckMetadata, setRoundDeckMetadata] =
+    useState<MemoryMatchDeckMetadata | null>(null);
   const [lastPreview, setLastPreview] = useState<SkillPayloadPreview | null>(
     null,
   );
@@ -69,28 +122,52 @@ function MemoryMatchGameContent() {
   const soundOn = runtime.soundEnabled;
   const reducedMotion = runtime.reducedMotion;
   const accuracy = attempts ? Math.round((matches / attempts) * 100) : 0;
+  const selectedCategory = getCategoryOrDefault(selectedCategoryId);
+  const categoryOptions = STANDARD_MEMORY_MATCH_CATEGORIES;
+  const cardCountOptions = selectedCategory.allowedCardCounts;
+
+  const updateGrade = (nextGrade: MemoryGrade) => {
+    const nextCategory = getDefaultCategoryForGrade(nextGrade);
+    setGrade(nextCategory ? toMemoryGrade(nextCategory.gradeLevels[0]) : nextGrade);
+    setSelectedCategoryId(nextCategory?.categoryId ?? selectedCategoryId);
+    setRequestedCardCount(nextCategory?.defaultCardCount ?? requestedCardCount);
+  };
+
+  const updateCategory = (nextCategoryId: string) => {
+    const nextCategory = getCategoryOrDefault(nextCategoryId);
+    if (!nextCategory) return;
+
+    setSelectedCategoryId(nextCategory.categoryId);
+    setGrade(toMemoryGrade(nextCategory.gradeLevels[0]));
+    setRequestedCardCount(nextCategory.defaultCardCount);
+  };
 
   const startRound = () => {
-    const pairCount = getPairCountForGrade(grade);
-    const pairs = getPairs(grade, pairCount);
-    const deck = pairs
-      .flatMap((pair, index) => [
-        {
-          id: `${index}-a`,
-          pairId: `p${index}`,
-          content: pair.card_a,
-          revealed: false,
-          matched: false,
-        },
-        {
-          id: `${index}-b`,
-          pairId: `p${index}`,
-          content: pair.card_b,
-          revealed: false,
-          matched: false,
-        },
-      ])
-      .sort(() => Math.random() - 0.5);
+    const category = getCategoryOrDefault(selectedCategoryId);
+    if (!category) return;
+
+    const deckPreview = createMemoryMatchDeckPreview({
+      categoryId: category.categoryId,
+      requestedCardCount,
+    });
+    const deck: MatchCard[] = deckPreview.cards.map((card) => ({
+      id: card.id,
+      pairId: card.pairId,
+      content: card.content,
+      revealed: false,
+      matched: false,
+    }));
+    const deckMetadata: MemoryMatchDeckMetadata = {
+      selectedCategoryId: category.categoryId,
+      selectedCategoryLabel: category.label,
+      requestedCardCount: deckPreview.requestedCardCount,
+      resolvedCardCount: deckPreview.resolvedCardCount,
+      selectedPairCount: deckPreview.selectedPairCount,
+      availablePairCount: deckPreview.availablePairCount,
+      pairSelectionMode: deckPreview.pairSelectionMode,
+      cardShuffleMode: deckPreview.cardShuffleMode,
+      contentIds: deckPreview.selectedItems.map((item) => item.contentId),
+    };
 
     runtime.beginRound();
     setCards(deck);
@@ -101,9 +178,10 @@ function MemoryMatchGameContent() {
     setBestStreak(0);
     setXpEarned(0);
     setSyncWarning('');
-    setRoundDifficulty(getRoundDifficulty(pairs));
-    setRoundCategories([...new Set(pairs.map((pair) => pair.category))]);
-    setRoundPairTypes([...new Set(pairs.map((pair) => pair.pair_type))]);
+    setRoundDifficulty(getContentDifficulty(deckPreview.selectedItems));
+    setRoundCategories([category.skillCategory]);
+    setRoundPairTypes([category.matchType]);
+    setRoundDeckMetadata(deckMetadata);
     setLastPreview(null);
     setStatus('running');
   };
@@ -200,6 +278,7 @@ function MemoryMatchGameContent() {
       gradeLevel: grade,
       metadata: runtime.createPreviewMetadata({
         taskType: 'puzzle_interaction',
+        ...roundDeckMetadata,
         pairsCompleted: matches,
         matchesCompleted: matches,
         attempts,
@@ -251,13 +330,8 @@ function MemoryMatchGameContent() {
   };
 
   const mastery = useMemo(
-    () =>
-      grade === 'Kindergarten'
-        ? 'Shape and letter recall'
-        : grade === '4th' || grade === '5th'
-          ? 'Advanced concept matching'
-          : 'Vocabulary and concept matching',
-    [grade],
+    () => getCategoryMastery(selectedCategory),
+    [selectedCategory],
   );
 
   return (
@@ -273,8 +347,40 @@ function MemoryMatchGameContent() {
         {status === 'ready' && (
           <GradeSelector
             selectedGrade={grade}
-            onChange={(nextGrade) => setGrade(nextGrade as MemoryGrade)}
+            onChange={(nextGrade) => updateGrade(nextGrade as MemoryGrade)}
           />
+        )}
+        {status === 'ready' && (
+          <section className="grid gap-3 rounded-2xl bg-white/10 p-4 ring-1 ring-sky-300/20 sm:grid-cols-2">
+            <label className="space-y-2 text-sm font-semibold text-sky-100">
+              <span>Category</span>
+              <select
+                value={selectedCategory.categoryId}
+                onChange={(event) => updateCategory(event.target.value)}
+                className="min-h-11 w-full rounded-xl border border-sky-300/30 bg-slate-950 px-3 py-2 text-white"
+              >
+                {categoryOptions.map((category) => (
+                  <option key={category.categoryId} value={category.categoryId}>
+                    {category.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="space-y-2 text-sm font-semibold text-sky-100">
+              <span>Cards</span>
+              <select
+                value={requestedCardCount}
+                onChange={(event) => setRequestedCardCount(Number(event.target.value))}
+                className="min-h-11 w-full rounded-xl border border-sky-300/30 bg-slate-950 px-3 py-2 text-white"
+              >
+                {cardCountOptions.map((cardCount) => (
+                  <option key={cardCount} value={cardCount}>
+                    {cardCount} cards
+                  </option>
+                ))}
+              </select>
+            </label>
+          </section>
         )}
         <section className="rounded-2xl bg-white/10 p-4 ring-1 ring-sky-300/20">
           <p className="text-sm text-sky-100">
