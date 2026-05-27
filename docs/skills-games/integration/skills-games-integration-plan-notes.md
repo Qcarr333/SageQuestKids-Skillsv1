@@ -3695,3 +3695,517 @@ Recommended next implementation checkpoint:
 
 Exact resume instruction:
 Resume with Implementation Checkpoint 13A only if explicitly approved. Read `/docs/skills-games/integration/runtime-pilot-index.md`, `/docs/skills-games/integration/skills-game-content-data-strategy.md`, `/docs/skills-games/integration/game-build-packet-template.md`, `/lib/skills/runtime/README.md`, and this notes file; preserve all current boundaries; keep `/gaming` routes intact unless route migration is explicitly scoped; do not create API routes, Supabase migrations, dashboards, production writes, billing gates, landing page changes, Skills Hub visual redesign, Shape Shifter runtime, parent/teacher views, audible sound playback, assignment behavior, randomization changes, UI redesign, or SessionTracker mounting unless explicitly approved in the next packet.
+
+## Implementation Checkpoint 12K - Portable Skills Module Package
+
+Status: Complete.
+
+Scope guard:
+- Structure and documentation only.
+- No live code moves.
+- No live import changes.
+- No `/skills/memory-match` route.
+- No `/gaming/memory-match` behavior change.
+- No asset moves, runtime behavior change, content change, randomization change, UI change, API routes, Supabase writes, Supabase migrations, dashboards, assignment behavior, SessionTracker, or audible sound playback.
+
+Folders created:
+- `/skills/src/modules/skills`
+- `/skills/src/modules/skills/app`
+- `/skills/src/modules/skills/components`
+- `/skills/src/modules/skills/components/games`
+- `/skills/src/modules/skills/components/runtime`
+- `/skills/src/modules/skills/lib`
+- `/skills/src/modules/skills/lib/runtime`
+- `/skills/src/modules/skills/lib/content`
+- `/skills/src/modules/skills/assets`
+- `/skills/src/modules/skills/docs`
+
+Files created:
+- `/skills/README.md`
+- `/skills/src/modules/skills/app/.gitkeep`
+- `/skills/src/modules/skills/components/games/.gitkeep`
+- `/skills/src/modules/skills/components/runtime/.gitkeep`
+- `/skills/src/modules/skills/lib/runtime/.gitkeep`
+- `/skills/src/modules/skills/lib/content/.gitkeep`
+- `/skills/src/modules/skills/assets/.gitkeep`
+- `/skills/src/modules/skills/docs/.gitkeep`
+
+Docs updated:
+- `/docs/skills-games/integration/portable-skills-module-strategy.md`
+- `/docs/skills-games/integration/runtime-pilot-index.md`
+- `/docs/skills-games/integration/skills-games-integration-plan-notes.md`
+
+README summary:
+- The `/skills` folder is a portable Skills module transfer package.
+- The final main-project target is `src/modules/skills/*`.
+- `/skills/src/modules/skills` maps to `main-project/src/modules/skills`.
+- Next.js will not automatically route from `/skills/src/modules/skills/app`.
+- Future main-project route wrappers should live under the root app router, such as `app/skills/memory-match/page.tsx`.
+- Route wrappers should import module code from `src/modules/skills/components/games/memory-match`.
+- Shared platform services such as auth, billing, entitlements, analytics, permissions, and feature flags should remain in `src/core/*`.
+- Current stable Memory Match files remain in the working project structure for now.
+- Future Reading, Math, and Code modules can follow the same `src/modules/[module]` pattern.
+
+Validation:
+- `cmd /c npm run lint` passed non-interactively with existing warnings.
+- `cmd /c npm run build` passed.
+- `cmd /c npx tsc --noEmit --pretty false` passed.
+
+Memory Match route confirmation:
+- `/gaming/memory-match` still loaded in a focused route check.
+- No live imports changed, so the route continues to use the existing working files.
+
+Recommended next implementation checkpoint:
+- Implementation Checkpoint 12L - copy stable Memory Match module files into the portable transfer package without changing live imports, if explicitly approved.
+- Alternative: Implementation Checkpoint 13A - move to the next approved game packet.
+
+Exact resume instruction:
+Resume with Implementation Checkpoint 12L or 13A only if explicitly approved. Read `/skills/README.md`, `/docs/skills-games/integration/portable-skills-module-strategy.md`, `/docs/skills-games/integration/runtime-pilot-index.md`, `/docs/skills-games/integration/game-build-packet-template.md`, `/lib/skills/runtime/README.md`, and this notes file; preserve all current boundaries; keep `/gaming` routes intact; do not create API routes, Supabase migrations, dashboards, production writes, billing gates, route migration, landing page changes, Skills Hub visual redesign, Shape Shifter runtime, parent/teacher views, audible sound playback, assignment behavior, randomization changes, UI redesign, content changes, runtime behavior changes, or SessionTracker mounting unless explicitly approved in the next packet.
+
+## Implementation Checkpoint 12L - Copy Stable Memory Match Into Portable Skills Module Package
+
+Status: Complete.
+
+Scope guard:
+- Copy/mirror checkpoint only.
+- No live import changes.
+- No `/skills/memory-match` route.
+- No removal of old files.
+- No content, runtime behavior, UI, randomization, API routes, Supabase writes,
+  Supabase migrations, dashboards, assignment behavior, SessionTracker, or
+  audible sound playback changes.
+
+Source-to-portable mapping used:
+- `/components/gaming/memory-match` -> `/skills/src/modules/skills/components/games/memory-match`
+- `/components/skills/runtime` -> `/skills/src/modules/skills/components/runtime`
+- `/lib/skills/runtime` -> `/skills/src/modules/skills/lib/runtime`
+- `/lib/skills/content` -> `/skills/src/modules/skills/lib/content`
+- `/assets/skills` -> `/skills/src/modules/skills/assets`
+- `/docs/skills-games/integration` -> `/skills/src/modules/skills/docs/integration`
+
+Files/folders copied:
+- Stable Memory Match game component folder.
+- Shared Skills runtime component folder.
+- Shared Skills runtime library folder.
+- Shared Skills content library folder.
+- Skills asset folder.
+- Skills integration docs folder.
+
+Docs updated:
+- `/skills/README.md`
+- `/docs/skills-games/integration/portable-skills-module-strategy.md`
+- `/docs/skills-games/integration/runtime-pilot-index.md`
+- `/docs/skills-games/integration/skills-games-integration-plan-notes.md`
+
+Live app status:
+- Live imports were not changed.
+- Live routes were not changed.
+- `/gaming/memory-match` remains the active route and continues to use the
+  existing working project files.
+
+Validation:
+- `cmd /c npm run lint` passed non-interactively with existing warnings.
+- `cmd /c npm run build` passed.
+- `cmd /c npx tsc --noEmit --pretty false` passed.
+- Focused route check confirmed `/gaming/memory-match` loaded.
+
+Recommended next implementation checkpoint:
+- Implementation Checkpoint 12M - portable package import-path
+  review/migration-readiness audit without rewiring the live app, or
+  Implementation Checkpoint 13A - move to the next approved game packet.
+
+Exact resume instruction:
+Resume with Implementation Checkpoint 12M or 13A only if explicitly approved. Read `/skills/README.md`, `/docs/skills-games/integration/portable-skills-module-strategy.md`, `/docs/skills-games/integration/runtime-pilot-index.md`, `/docs/skills-games/integration/game-build-packet-template.md`, `/lib/skills/runtime/README.md`, and this notes file; preserve all current boundaries; keep `/gaming` routes intact; do not create API routes, Supabase migrations, dashboards, production writes, billing gates, route migration, landing page changes, Skills Hub visual redesign, Shape Shifter runtime, parent/teacher views, audible sound playback, assignment behavior, randomization changes, UI redesign, content changes, runtime behavior changes, live import rewiring, or SessionTracker mounting unless explicitly approved in the next packet.
+
+## Implementation Checkpoint 12M - Wire /skills/memory-match Route From Portable Skills Package
+
+Status: Complete.
+
+Scope guard:
+- Memory Match route wrapper only.
+- Preserve `/gaming/memory-match` as a temporary compatibility route.
+- No old route removal or redirect.
+- No game behavior, content, randomization, UI, runtime behavior, API routes,
+  Supabase writes, Supabase migrations, dashboards, assignment behavior,
+  SessionTracker, or audible sound playback changes.
+
+Files changed:
+- `/app/skills/memory-match/page.tsx`
+- `/lib/skills/runtime/skillsGameRegistry.ts`
+- `/skills/src/modules/skills/lib/runtime/skillsGameRegistry.ts`
+- `/skills/README.md`
+- `/docs/skills-games/integration/portable-skills-module-strategy.md`
+- `/docs/skills-games/integration/runtime-pilot-index.md`
+- `/docs/skills-games/integration/skills-games-integration-plan-notes.md`
+
+Route behavior:
+- `/skills/memory-match` now loads Memory Match through a thin root app wrapper
+  that imports from `/skills/src/modules/skills/components/games/memory-match`.
+- `/gaming/memory-match` remains in place as a compatibility route and was not
+  redirected.
+
+Registry/navigation metadata:
+- Memory Match canonical registry `route` now points to `/skills/memory-match`.
+- Memory Match `componentFolder` now points to the portable package copy.
+- `/gaming/memory-match` was preserved as an alias/backward compatibility note.
+- Other game registry entries were not changed.
+
+Validation:
+- `cmd /c npm run lint` passed non-interactively with existing warnings.
+- `cmd /c npm run build` passed.
+- `cmd /c npx tsc --noEmit --pretty false` passed.
+- Focused route checks confirmed `/skills/memory-match` and
+  `/gaming/memory-match` loaded.
+
+Recommended next implementation checkpoint:
+- Implementation Checkpoint 12N - portable package import-path
+  review/migration-readiness audit without removing `/gaming/memory-match`, or
+  Implementation Checkpoint 13A - move to the next approved game packet.
+
+Exact resume instruction:
+Resume with Implementation Checkpoint 12N or 13A only if explicitly approved. Read `/skills/README.md`, `/app/skills/memory-match/page.tsx`, `/docs/skills-games/integration/portable-skills-module-strategy.md`, `/docs/skills-games/integration/runtime-pilot-index.md`, `/docs/skills-games/integration/game-build-packet-template.md`, `/lib/skills/runtime/README.md`, and this notes file; preserve all current boundaries; keep `/gaming/memory-match` unless compatibility removal is explicitly scoped; do not create API routes, Supabase migrations, dashboards, production writes, billing gates, landing page changes, Skills Hub visual redesign, Shape Shifter runtime, parent/teacher views, audible sound playback, assignment behavior, randomization changes, UI redesign, content changes, runtime behavior changes, or SessionTracker mounting unless explicitly approved in the next packet.
+
+## Implementation Checkpoint 12M.1 - Memory Match Post-Route Product Polish Fix
+
+Status: Complete.
+
+Scope guard:
+- Memory Match product polish only.
+- Preserve `/skills/memory-match` and `/gaming/memory-match`.
+- Preserve portable package structure.
+- No API routes, Supabase writes, Supabase migrations, dashboards, assignment
+  behavior, SessionTracker, audible sound playback, content count reduction,
+  randomization change, auto-complete change, or runtime preview behavior
+  change.
+
+Files changed:
+- `/components/gaming/memory-match/MemoryMatchGame.tsx`
+- `/components/gaming/memory-match/types.ts`
+- `/skills/src/modules/skills/components/games/memory-match/MemoryMatchGame.tsx`
+- `/skills/src/modules/skills/components/games/memory-match/types.ts`
+- `/lib/skills/content/memory-match/memoryMatchCategories.ts`
+- `/skills/src/modules/skills/lib/content/memory-match/memoryMatchCategories.ts`
+- `/docs/skills-games/integration/runtime-pilot-index.md`
+- `/docs/skills-games/integration/skills-games-integration-plan-notes.md`
+
+Category selector changes:
+- Existing safe local configs now appear in the Memory Match selector.
+- Exposed categories include Kindergarten uppercase/lowercase, Kindergarten
+  picture/word, Kindergarten beginning sound, 2nd grade math addition, 2nd
+  grade math addition focus 8s, 2nd grade science terms, and 2nd grade social
+  studies terms.
+- Science and social studies categories were added conservatively as
+  low-ambiguity term/definition `standard_game_preview` configs with enough
+  2nd-grade records for current card counts.
+
+Picture/word rendering changes:
+- Picture prompt cards keep their content metadata and alt text, but the card
+  face no longer renders strings such as `door picture`.
+- Known picture words render as child-friendly pictogram clue tiles.
+- Unknown image prompts fall back to a generic picture clue tile instead of
+  exposing placeholder text as the main card face.
+
+Hint behavior changes:
+- Hint Reveal is now Hint Peek.
+- Hint Peek temporarily reveals unmatched cards, then returns unmatched cards
+  face-down.
+- Matched cards remain matched.
+- Card clicking is disabled only while the peek is active.
+- Gameplay continues after the peek window.
+
+Motion and sound:
+- Motion remains enabled by default through the existing reduced-motion false
+  runtime default.
+- The Reduce Motion toggle still minimizes transitions when enabled.
+- Audible sound playback remains deferred; existing mute/unmute state behavior
+  is unchanged.
+
+Validation:
+- `cmd /c npm run lint` passed non-interactively with existing warnings.
+- `cmd /c npm run build` passed.
+- `cmd /c npx tsc --noEmit --pretty false` passed.
+- Focused smoke checks confirmed `/skills/memory-match` and
+  `/gaming/memory-match` load, start rounds, show the expanded category set,
+  render picture clue cards without visible `picture` placeholder text, support
+  temporary Hint Peek, complete rounds, show runtime preview, log
+  `[skills-runtime-preview]`, and make no `/api/skills`, Supabase, or
+  `/rest/v1` calls.
+
+Recommended next implementation checkpoint:
+- Implementation Checkpoint 12N - portable package import-path
+  review/migration-readiness audit, or Implementation Checkpoint 13A - move to
+  the next approved game packet.
+
+Exact resume instruction:
+Resume with Implementation Checkpoint 12N or 13A only if explicitly approved. Read `/skills/README.md`, `/app/skills/memory-match/page.tsx`, `/components/gaming/memory-match/MemoryMatchGame.tsx`, `/skills/src/modules/skills/components/games/memory-match/MemoryMatchGame.tsx`, `/docs/skills-games/integration/portable-skills-module-strategy.md`, `/docs/skills-games/integration/runtime-pilot-index.md`, `/docs/skills-games/integration/game-build-packet-template.md`, `/lib/skills/runtime/README.md`, and this notes file; preserve all current boundaries; keep `/gaming/memory-match` unless compatibility removal is explicitly scoped; do not create API routes, Supabase migrations, dashboards, production writes, billing gates, landing page changes, Skills Hub visual redesign, Shape Shifter runtime, parent/teacher views, audible sound playback, assignment behavior, randomization changes, content count changes, runtime behavior changes, or SessionTracker mounting unless explicitly approved in the next packet.
+
+## Implementation Checkpoint 12M.2 - Memory Match Full Grade Category Coverage + Final UI Cleanup + Admin Content Guide
+
+Status: Complete.
+
+Scope guard:
+- Memory Match only.
+- Preserve `/skills/memory-match` and `/gaming/memory-match`.
+- Preserve portable package structure, runtime preview behavior,
+  auto-complete, manual End Round, Hint Peek, and unseeded randomization.
+- No API routes, Supabase writes, Supabase migrations, dashboards, assignment
+  behavior, SessionTracker, audible sound playback, lint-warning cleanup, or
+  backend content loading.
+
+Files changed:
+- `/components/gaming/memory-match/MemoryMatchGame.tsx`
+- `/components/gaming/memory-match/types.ts`
+- `/lib/skills/content/literacy/literacyContent.ts`
+- `/lib/skills/content/science/scienceContent.ts`
+- `/lib/skills/content/social-studies/socialStudiesContent.ts`
+- `/lib/skills/content/memory-match/memoryMatchCategories.ts`
+- mirrored portable copies under `/skills/src/modules/skills`
+- `/skills/src/modules/skills/docs/memory-match-admin-content-guide.md`
+- `/skills/README.md`
+- `/docs/skills-games/integration/runtime-pilot-index.md`
+- `/docs/skills-games/integration/skills-games-integration-plan-notes.md`
+
+Categories added or exposed by grade:
+- K: existing uppercase/lowercase, picture/word, and beginning sound categories.
+- 1st: `1st-literacy-vocabulary`.
+- 2nd: existing math addition, math addition 8s, science terms, and social
+  studies terms categories.
+- 3rd: `3rd-science-terms`.
+- 4th: `4th-social-studies-terms`.
+- 5th: `5th-science-terms`.
+
+Content records added:
+- 10 first-grade literacy vocabulary/definition records.
+- 9 additional third-grade science term/definition records, bringing the
+  third-grade science category to 10 eligible pairs with the existing `force`
+  record.
+- 10 fourth-grade social studies term/definition records.
+- 10 fifth-grade science term/definition records.
+
+Card-count support:
+- Every exposed category has at least 10 eligible pairs and supports 10, 12,
+  16, and 20-card boards.
+
+UI cleanup:
+- Kindergarten picture/word picture cards no longer show visible `Picture clue`
+  text.
+- Picture cards do not show `word picture` text as the main card face.
+- Picture cards render pictogram-only visual clues with accessible labels.
+- Card value backgrounds were softened from strong white pills to a lighter,
+  less obtrusive treatment while preserving readability.
+
+Back to Gaming:
+- `Back to Gaming` / `Return to Gaming` remains pointed at `/gaming` because no
+  full `/skills` landing page exists yet.
+- This is temporary compatibility behavior.
+
+Sound:
+- Sound state/toggles remain present.
+- Audible sound playback remains future-only.
+- Future audio should use real provided files under a clear Skills asset audio
+  folder and respect mute, reduced-motion, and Healthy Play preferences.
+
+Admin guide:
+- Created `/skills/src/modules/skills/docs/memory-match-admin-content-guide.md`.
+- The guide explains where content and categories live, how to add content
+  items, how to add or update categories, quality rules, testing checks, and
+  future sound guidance.
+
+Validation:
+- `cmd /c npm run lint` passed non-interactively with existing warnings.
+- `cmd /c npm run build` passed.
+- `cmd /c npx tsc --noEmit --pretty false` passed.
+- Focused smoke checks confirmed `/skills/memory-match` and
+  `/gaming/memory-match` load, all exposed categories can start 10-card boards,
+  all grade buttons map to a playable category path, picture cards do not show
+  visible placeholder text, Hint Peek still recovers, motion/sound toggles
+  change state, manual end and auto-complete show summary/runtime preview,
+  `[skills-runtime-preview]` logs, and no `/api/skills`, Supabase, or
+  `/rest/v1` calls occur.
+
+Recommended next implementation checkpoint:
+- Implementation Checkpoint 12N - portable package import-path
+  review/migration-readiness audit, or Implementation Checkpoint 13A - move to
+  the next approved game packet.
+
+Exact resume instruction:
+Resume with Implementation Checkpoint 12N or 13A only if explicitly approved. Read `/skills/README.md`, `/skills/src/modules/skills/docs/memory-match-admin-content-guide.md`, `/app/skills/memory-match/page.tsx`, `/components/gaming/memory-match/MemoryMatchGame.tsx`, `/skills/src/modules/skills/components/games/memory-match/MemoryMatchGame.tsx`, `/docs/skills-games/integration/portable-skills-module-strategy.md`, `/docs/skills-games/integration/runtime-pilot-index.md`, `/docs/skills-games/integration/game-build-packet-template.md`, `/lib/skills/runtime/README.md`, and this notes file; preserve all current boundaries; keep `/gaming/memory-match` unless compatibility removal is explicitly scoped; do not create API routes, Supabase migrations, dashboards, production writes, billing gates, landing page changes, Skills Hub visual redesign, Shape Shifter runtime, parent/teacher views, audible sound playback, assignment behavior, randomization changes, runtime behavior changes, or SessionTracker mounting unless explicitly approved in the next packet.
+
+## Implementation Checkpoint 12M.3 - Memory Match Background Music + Hide Future Assignment Category
+
+Status: Complete.
+
+Scope guard:
+- Memory Match only.
+- Background music wiring only; no click/correct/incorrect/complete event sound
+  effects.
+- Hide Addition 8s from the normal player-facing selector only.
+- Preserve `/skills/memory-match`, `/gaming/memory-match`, portable package
+  structure, runtime preview, auto-complete, manual End Round, Hint Peek, and
+  unseeded randomization.
+- No API routes, Supabase writes, Supabase migrations, dashboards, assignment
+  behavior, SessionTracker, or lint-warning cleanup.
+
+Files changed:
+- `/components/gaming/memory-match/MemoryMatchGame.tsx`
+- `/skills/src/modules/skills/components/games/memory-match/MemoryMatchGame.tsx`
+- `/lib/skills/content/memory-match/memoryMatchCategories.ts`
+- `/skills/src/modules/skills/lib/content/memory-match/memoryMatchCategories.ts`
+- `/next.config.ts`
+- `/types/audio-assets.d.ts`
+- `/skills/README.md`
+- `/skills/src/modules/skills/docs/memory-match-admin-content-guide.md`
+- `/docs/skills-games/integration/runtime-pilot-index.md`
+- `/docs/skills-games/integration/skills-games-integration-plan-notes.md`
+
+Audio asset:
+- `/skills/src/modules/skills/assets/audio/Piano-chill.mp3`
+
+Background music behavior:
+- Music does not autoplay on page load.
+- Music starts after Start when sound is enabled.
+- Music loops during active gameplay at gentle volume.
+- Music pauses on Pause.
+- Music resumes on Resume when sound is enabled.
+- Music pauses when muted.
+- Music can resume during a round after Unmute.
+- Music stops/resets when the round ends.
+- Music stops/resets on component unmount.
+
+Addition 8s visibility:
+- `2nd-math-addition-8s` remains in category config and content.
+- Its `mode` is now `assignment_future`.
+- Normal player-facing category filtering excludes it.
+- Focus-8 content records and `focusValue: 8` metadata are preserved for future
+  assignment functionality.
+
+Visible player-facing categories by grade:
+- K: Uppercase/Lowercase, Picture/Word, Beginning Sound.
+- 1st: Literacy Vocabulary.
+- 2nd: Math Addition, Science Terms, Social Studies Terms.
+- 3rd: Science Terms.
+- 4th: Social Studies Terms.
+- 5th: Science Terms.
+
+Validation:
+- `cmd /c npm run lint` passed non-interactively with existing warnings.
+- `cmd /c npm run build` passed.
+- `cmd /c npx tsc --noEmit --pretty false` passed.
+- Focused smoke checks confirmed `/skills/memory-match` and
+  `/gaming/memory-match` load, do not autoplay music, start/loop
+  `Piano-chill.mp3` after Start when sound is enabled, pause/resume music with
+  Mute/Unmute and Pause/Resume, stop music on End Round, hide Addition 8s from
+  the normal selector, keep K-5 visible category paths, preserve picture
+  cards/Hint Peek/manual end/auto-complete/runtime preview, log
+  `[skills-runtime-preview]`, and make no `/api/skills`, Supabase, or
+  `/rest/v1` calls.
+
+Recommended next implementation checkpoint:
+- Implementation Checkpoint 12N - portable package import-path
+  review/migration-readiness audit, or Implementation Checkpoint 13A - move to
+  the next approved game packet.
+
+Exact resume instruction:
+Resume with Implementation Checkpoint 12N or 13A only if explicitly approved. Read `/skills/README.md`, `/skills/src/modules/skills/docs/memory-match-admin-content-guide.md`, `/app/skills/memory-match/page.tsx`, `/components/gaming/memory-match/MemoryMatchGame.tsx`, `/skills/src/modules/skills/components/games/memory-match/MemoryMatchGame.tsx`, `/docs/skills-games/integration/portable-skills-module-strategy.md`, `/docs/skills-games/integration/runtime-pilot-index.md`, `/docs/skills-games/integration/game-build-packet-template.md`, `/lib/skills/runtime/README.md`, and this notes file; preserve all current boundaries; keep `/gaming/memory-match` unless compatibility removal is explicitly scoped; do not create API routes, Supabase migrations, dashboards, production writes, billing gates, landing page changes, Skills Hub visual redesign, Shape Shifter runtime, parent/teacher views, assignment behavior, randomization changes, runtime behavior changes, or SessionTracker mounting unless explicitly approved in the next packet.
+
+## Implementation Checkpoint 12N - Portable Package Import-Path Review + Skills Development Framework
+
+Status: Complete.
+
+Scope guard:
+- Documentation and audit only.
+- No game behavior, UI, content, route, runtime, audio behavior, API,
+  Supabase, dashboard, assignment, SessionTracker, or lint-warning changes.
+
+Files changed:
+- `/skills/src/modules/skills/docs/skills-development-framework.md`
+- `/skills/README.md`
+- `/docs/skills-games/integration/portable-skills-module-strategy.md`
+- `/docs/skills-games/integration/runtime-pilot-index.md`
+- `/docs/skills-games/integration/skills-games-integration-plan-notes.md`
+
+Portable import-path audit:
+- The portable package contains the Memory Match game, runtime components,
+  runtime helpers, content layer, assets, and docs under
+  `/skills/src/modules/skills`.
+- The package is not fully self-contained yet. It still relies on root `@/*`
+  aliases in this isolated project.
+- `/skills/memory-match` currently works because the root app alias can resolve
+  both the old live project paths and the portable package path.
+
+Outside imports still present:
+- `skills/src/modules/skills/components/games/memory-match/MemoryMatchGame.tsx`
+  imports:
+  - `@/components/gaming/GradeSelector`
+  - `@/components/gaming/shared/GameControlRow`
+  - `@/components/gaming/shared/GameTopBar`
+  - `@/components/skills/runtime/*`
+  - `@/lib/gaming/progress`
+  - `@/lib/gaming/soundEffects`
+  - `@/lib/skills/runtime/*`
+  - `@/lib/skills/content/*`
+  - `@/assets/skills/memory-match/background.png`
+  - `@/skills/src/modules/skills/assets/audio/Piano-chill.mp3`
+- `skills/src/modules/skills/components/runtime/SkillsGameRuntimeShell.tsx`
+  imports Healthy Play from `@/components/healthy-play/*` and runtime helpers
+  from `@/lib/skills/runtime/*`.
+- `skills/src/modules/skills/components/runtime/SkillsRuntimeDebugPanel.tsx`
+  imports runtime types from `@/lib/skills/runtime/*`.
+- The copied integration contract includes future sample code that references
+  `@/lib/supabaseRouteClient`; this is documentation-only and must become a
+  main-project `src/core/*` platform adapter later.
+
+Temporarily acceptable outside imports:
+- Root aliases are acceptable while this isolated repo keeps both old live files
+  and portable package copies active.
+- The `/gaming/memory-match` compatibility route remains intentionally
+  preserved.
+
+Imports to rewrite before main-project transfer:
+- Skills-owned runtime, content, assets, and game imports should point to
+  `src/modules/skills/*`.
+- Shared game UI controls should become Skills-owned shared components or
+  approved `src/core/ui` components.
+- Local progress, sound, Healthy Play, analytics, auth, entitlements, feature
+  flags, API clients, and release gates should be routed through `src/core/*`
+  adapters when they are platform-level services.
+
+Skills-owned module areas:
+- game components
+- Skills runtime shell/debug/preview helpers
+- Skills content banks/selectors/adapters
+- Skills assets
+- module docs and game admin guides
+
+Platform-level areas:
+- auth
+- billing
+- entitlements
+- analytics
+- permissions
+- feature flags
+- shared API clients
+- release gates
+- Supabase/API adapters
+
+Skills development framework:
+- Created `/skills/src/modules/skills/docs/skills-development-framework.md`.
+- Sections include purpose, branching guidance, recommended game checkpoint
+  sequence, prompt efficiency rules, runtime checklist, content checklist,
+  category/admin checklist, asset-driven UI checklist, audio checklist, mobile
+  QA checklist, network/API safety checklist, main-project transfer checklist,
+  and Definition of Done.
+
+Validation:
+- `cmd /c npm run lint` passed non-interactively with existing warnings.
+- `cmd /c npm run build` passed.
+- `cmd /c npx tsc --noEmit --pretty false` passed.
+
+Recommended next implementation checkpoint:
+- Implementation Checkpoint 13A - next game packet using the framework. The best
+  next candidate is Word Builder Farm because it is an existing runtime pilot,
+  has strong keyboard/typing reference value, and can reuse the Memory Match
+  framework lessons without starting backend or route migration work.
+
+Exact resume instruction:
+Resume with Implementation Checkpoint 13A only if explicitly approved. Read `/skills/src/modules/skills/docs/skills-development-framework.md`, `/skills/README.md`, `/docs/skills-games/integration/runtime-pilot-index.md`, `/docs/skills-games/integration/portable-skills-module-strategy.md`, `/docs/skills-games/integration/game-build-packet-template.md`, `/lib/skills/runtime/README.md`, and this notes file; keep work to the approved game packet; preserve `/skills/memory-match` and `/gaming/memory-match`; do not create API routes, Supabase migrations, dashboards, production writes, billing gates, landing page changes, Skills Hub visual redesign, Shape Shifter runtime, parent/teacher views, assignment behavior, randomization changes, shared runtime changes, route migration, or SessionTracker mounting unless explicitly approved.

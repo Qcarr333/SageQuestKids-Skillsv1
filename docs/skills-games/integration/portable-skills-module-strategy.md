@@ -27,12 +27,55 @@ Future migration target:
 - Game identity should come from canonical registry entries, not scattered
   strings.
 
+Checkpoint 12K adds a portable transfer-package scaffold at:
+
+```text
+/skills/src/modules/skills
+```
+
+This scaffold is documentation/structure only. It is intended to map into the
+main project as:
+
+```text
+/skills/src/modules/skills -> main-project/src/modules/skills
+```
+
+Current stable Skills files remain in their working locations. Checkpoint 12L
+adds a copied mirror of the stable Memory Match module, shared runtime, shared
+content layer, Skills assets, and integration docs into this transfer package
+without changing live imports or routes.
+
 ## 2. Route Strategy
 
 Current playable routes remain `/gaming/[game]`. No route migration is happening
 now.
 
 Future route target: `/skills/[game]`.
+
+Checkpoint 12M begins that route strategy for Memory Match only:
+
+- `/skills/memory-match` is the primary Skills route.
+- `/gaming/memory-match` remains a temporary compatibility route.
+- The new route is a thin root app wrapper importing from
+  `/skills/src/modules/skills/components/games/memory-match`.
+- Other games remain on their existing `/gaming/[game]` routes until explicitly
+  scoped.
+
+In the preferred main-project architecture, the future live route should stay in
+the root app router, for example:
+
+```text
+main-project/app/skills/memory-match/page.tsx
+```
+
+That route should be a thin wrapper importing from:
+
+```text
+main-project/src/modules/skills/components/games/memory-match
+```
+
+Next.js will not automatically route from the transfer package path
+`/skills/src/modules/skills/app`; a root app route must explicitly connect it.
 
 The registry should eventually include both current and future routes so aliases
 can be planned without breaking existing links. Game components should be
@@ -123,3 +166,53 @@ Examples:
 
 Do not build content tables until a backend/content checkpoint is explicitly
 scoped.
+
+## 7. Main Project Platform Boundary
+
+In the main project, shared platform services should live under `src/core/*`,
+not inside the Skills module. Examples:
+
+- auth
+- billing
+- entitlements
+- analytics
+- permissions
+- feature flags
+- shared API clients
+- deployment and release gates
+
+The Skills module should consume these through explicit adapters or props when a
+future integration checkpoint scopes that work.
+
+Future Reading, Math, and Code modules can follow the same pattern:
+
+- `src/modules/reading/*`
+- `src/modules/math/*`
+- `src/modules/code/*`
+- `src/modules/skills/*`
+
+## 8. Checkpoint 12N Migration-Readiness Notes
+
+The portable Memory Match package is currently a copied transfer package, not a
+fully detached library. It works in this isolated project because root app
+aliases still resolve imports such as `@/components/*`, `@/lib/*`,
+`@/assets/*`, and `@/skills/*`.
+
+Before copying the package into the main Sage Quest Kids project:
+
+- rewrite Skills-owned runtime imports to `src/modules/skills/lib/runtime` and
+  `src/modules/skills/components/runtime`
+- rewrite Skills-owned content imports to `src/modules/skills/lib/content`
+- rewrite Skills-owned assets to `src/modules/skills/assets`
+- move or wrap shared game UI controls as module-owned Skills components or
+  approved `src/core/ui` components
+- route local progress, sound, Healthy Play, analytics, auth, entitlements,
+  feature flags, and API clients through `src/core/*` adapters where they are
+  platform-level concerns
+- keep root app route wrappers thin under `app/skills/[game]/page.tsx`
+
+The reusable process for future games is documented in:
+
+```text
+/skills/src/modules/skills/docs/skills-development-framework.md
+```

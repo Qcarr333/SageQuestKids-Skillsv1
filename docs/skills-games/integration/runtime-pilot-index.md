@@ -51,6 +51,22 @@ agents. This is not the full integration contract and not a long handoff.
 - 12E: Memory Match small shared local content expansion packet.
 - 12F: Memory Match post-expansion QA and status pass.
 - 12G: Memory Match natural auto-complete and manual early-exit behavior.
+- 12H: Memory Match responsive visual/mobile board presentation polish.
+- 12H.1: Memory Match asset-driven visual polish fix.
+- 12I: Memory Match shared local content expansion batch 2.
+- 12J: Memory Match final content and visual QA status pass.
+- 12K: Portable Skills module transfer scaffold.
+- 12L: Stable Memory Match copied into the portable Skills module package.
+- 12M: `/skills/memory-match` thin route wrapper wired to the portable package.
+- 12M.1: Memory Match post-route product polish fixes for category exposure,
+  picture/word card rendering, temporary hint peek behavior, and motion toggle
+  verification.
+- 12M.2: Memory Match K-5 category coverage, final picture-card cleanup, and
+  portable admin content guide.
+- 12M.3: Memory Match optional looping `Piano-chill.mp3` background music and
+  player-facing hide of future assignment Addition 8s category.
+- 12N: Portable package import-path review and reusable Skills development
+  framework.
 
 ## Current Baseline
 
@@ -137,6 +153,22 @@ frame-by-frame movement arrays.
 - `cmd /c npx tsc --noEmit --pretty false` passes.
 - `cmd /c npm run build` passes.
 - `cmd /c npm run lint` passes non-interactively with existing warnings.
+
+## Portable Package Status
+
+Checkpoint 12N adds the migration-readiness audit and reusable framework:
+
+- Framework:
+  `/skills/src/modules/skills/docs/skills-development-framework.md`
+- Package guide: `/skills/README.md`
+
+The portable Memory Match package is structurally copied under
+`/skills/src/modules/skills`, but it is not fully self-contained yet. The
+current `/skills/memory-match` route works because the isolated app still
+resolves root `@/*` aliases. Before copying into the main project, imports that
+point to root `@/components/*`, `@/lib/*`, `@/assets/*`, or `@/skills/*` should
+be rewritten to either `src/modules/skills/*` for Skills-owned code or
+`src/core/*` adapters for platform-owned services.
 
 ## Shared Content Foundation
 
@@ -254,6 +286,62 @@ unseeded randomization, and no backend/API/Supabase/REST traffic. Science and
 social studies pools are present for future category work but are not exposed as
 standard Memory Match UI categories.
 
+Checkpoint 12K creates the portable Skills module transfer scaffold at
+`/skills/src/modules/skills`. This package is intended to map into the main
+project as `src/modules/skills/*`, while shared platform services remain under
+`src/core/*`. The scaffold is structure/documentation only: current live code,
+imports, `/gaming/memory-match`, runtime behavior, content, UI, API/Supabase,
+dashboard, and assignment behavior were not changed. See `/skills/README.md`
+for the transfer and route-wrapper strategy.
+
+Checkpoint 12L copies the stable Memory Match module surface into the portable
+package without changing live imports or routes. The package now mirrors:
+
+- `/components/gaming/memory-match`
+  -> `/skills/src/modules/skills/components/games/memory-match`
+- `/components/skills/runtime`
+  -> `/skills/src/modules/skills/components/runtime`
+- `/lib/skills/runtime`
+  -> `/skills/src/modules/skills/lib/runtime`
+- `/lib/skills/content`
+  -> `/skills/src/modules/skills/lib/content`
+- `/assets/skills`
+  -> `/skills/src/modules/skills/assets`
+- `/docs/skills-games/integration`
+  -> `/skills/src/modules/skills/docs/integration`
+
+The live app still uses the original working files and `/gaming/memory-match`
+remains the active route.
+
+Checkpoint 12M adds `/app/skills/memory-match/page.tsx` as a thin root app
+wrapper importing Memory Match from the portable package at
+`/skills/src/modules/skills/components/games/memory-match`. The canonical
+Memory Match registry route now points to `/skills/memory-match`, while
+`/gaming/memory-match` remains available as a temporary compatibility route.
+No backend/API/Supabase/dashboard/assignment behavior was added.
+
+Checkpoint 12M.1 fixes learner-facing Memory Match polish on both
+`/skills/memory-match` and `/gaming/memory-match`. The category selector now
+includes the safe local category configs, picture/word prompt cards render as
+visual clue tiles instead of text such as `door picture`, Hint Reveal is now a
+temporary Hint Peek, and motion remains enabled by default with the existing
+Reduce Motion toggle preserved. Sound playback remains deferred.
+
+Checkpoint 12M.2 adds at least one safe visible Memory Match category path for
+every grade K-5. It adds modest local-first content for 1st grade literacy
+vocabulary, 3rd grade science terms, 4th grade social studies terms, and 5th
+grade science terms. Picture/word cards now show only pictograms on the picture
+side, with accessible labels preserved. The portable admin content guide lives
+at `/skills/src/modules/skills/docs/memory-match-admin-content-guide.md`.
+
+Checkpoint 12M.3 wires the provided
+`/skills/src/modules/skills/assets/audio/Piano-chill.mp3` as optional looping
+Memory Match background music. Music starts only after Start/unmute interaction,
+respects Mute/Unmute, pauses on Pause, resumes on Resume when sound is enabled,
+and stops on round end or unmount. Per-event sound effects remain future-only.
+`2nd-math-addition-8s` remains in code/content for future assignment use but is
+hidden from the normal player-facing category selector.
+
 ## Recommended Next Checkpoints
 
 - 11: Continue additional runtime pilots using the game build packet template.
@@ -279,6 +367,8 @@ standard Memory Match UI categories.
   auto-completion and mobile-friendly board presentation, if approved.
 - 12H: Focused Memory Match learner-flow QA/status pass, or begin mobile-friendly
   board presentation polish if explicitly approved.
+- 12N: Portable package import-path review/migration-readiness audit, if
+  explicitly approved, without removing the compatibility route.
 - 13A: Move to the next approved game packet, or create an explicitly scoped
   Memory Match future category/config packet.
 - Future content expansion planning for one approved game, with no backend work

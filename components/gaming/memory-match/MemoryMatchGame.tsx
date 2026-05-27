@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { GradeSelector } from '@/components/gaming/GradeSelector';
 import { GameControlRow } from '@/components/gaming/shared/GameControlRow';
@@ -11,6 +11,7 @@ import { calculateLevelFromXP, getUserGameProgress, saveUserGameProgress } from 
 import { playCompleteSound, playCorrectSound, playTryAgainSound } from '@/lib/gaming/soundEffects';
 import { logSkillPayloadPreview } from '@/lib/skills/runtime/skillsPayloadPreview';
 import memoryMatchBackground from '@/assets/skills/memory-match/background.png';
+import pianoChillMusic from '@/skills/src/modules/skills/assets/audio/Piano-chill.mp3';
 import type {
   SkillDifficulty,
   SkillPayloadPreview,
@@ -33,6 +34,7 @@ const CARD_BACK_SYMBOL = '\u2605';
 const MATCHED_SYMBOL = '\u2713';
 const MEMORY_MATCH_CARD_TRANSITION =
   'transition-[border-color,box-shadow,transform,background-color] duration-200';
+const MEMORY_MATCH_MUSIC_VOLUME = 0.18;
 const memoryMatchBackgroundStyle = {
   backgroundImage: `linear-gradient(180deg, rgba(255, 252, 240, 0.86), rgba(209, 248, 243, 0.72)), url(${memoryMatchBackground.src})`,
   backgroundSize: 'cover',
@@ -59,6 +61,49 @@ type MemoryMatchCompletionSnapshot = {
   bestStreak: number;
   xpEarned: number;
   cards: MatchCard[];
+};
+
+const PICTURE_CARD_SYMBOLS: Record<string, string> = {
+  apple: '🍎',
+  ball: '⚽',
+  bed: '🛏️',
+  bird: '🐦',
+  boat: '⛵',
+  book: '📘',
+  bus: '🚌',
+  cake: '🎂',
+  car: '🚗',
+  cat: '🐱',
+  cow: '🐄',
+  cup: '☕',
+  dog: '🐶',
+  door: '🚪',
+  duck: '🦆',
+  egg: '🥚',
+  fan: '🌀',
+  fish: '🐟',
+  frog: '🐸',
+  goat: '🐐',
+  hand: '✋',
+  hat: '🎩',
+  house: '🏠',
+  kite: '🪁',
+  leaf: '🍃',
+  milk: '🥛',
+  moon: '🌙',
+  nest: '🪹',
+  pig: '🐷',
+  rain: '🌧️',
+  shoe: '👟',
+  sock: '🧦',
+  spoon: '🥄',
+  star: '⭐',
+  sun: '☀️',
+  train: '🚂',
+  tree: '🌳',
+  web: '🕸️',
+  yard: '🏡',
+  zoo: '🏞️',
 };
 
 function toSkillGradeLevel(grade: MemoryGrade): SkillGradeLevel {
@@ -111,6 +156,32 @@ function getVisibleGradeLabel(grade: string) {
   return grade === 'Kindergarten' ? 'K' : grade;
 }
 
+function getPictureWordFromCard(card: MatchCard) {
+  return card.content
+    .toLowerCase()
+    .replace(/\s+picture$/, '')
+    .trim();
+}
+
+function getCardAccessibleLabel(card: MatchCard) {
+  if (card.altText) return card.altText;
+  if (card.displayType === 'image') return `Picture clue for ${getPictureWordFromCard(card)}`;
+  return card.content;
+}
+
+function PictureCardFace({ card }: { card: MatchCard }) {
+  const word = getPictureWordFromCard(card);
+  const symbol = PICTURE_CARD_SYMBOLS[word] ?? '🖼️';
+
+  return (
+    <span className="relative flex items-center justify-center rounded-xl bg-white/10 px-2 py-1">
+      <span aria-hidden="true" className="text-4xl leading-none drop-shadow-sm sm:text-5xl">
+        {symbol}
+      </span>
+    </span>
+  );
+}
+
 export function MemoryMatchGame() {
   return (
     <SkillsGameRuntimeShell gameKey={GAME_KEY}>
@@ -122,6 +193,8 @@ export function MemoryMatchGame() {
 function MemoryMatchGameContent() {
   const runtime = useSkillsGameRuntime();
   const completionInFlightRef = useRef(false);
+  const hintTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const backgroundMusicRef = useRef<HTMLAudioElement | null>(null);
   const [grade, setGrade] = useState<MemoryGrade>('2nd');
   const [status, setStatus] = useState<'ready' | 'running' | 'paused' | 'ended'>(
     'ready',
@@ -148,6 +221,7 @@ function MemoryMatchGameContent() {
   const [lastPreview, setLastPreview] = useState<SkillPayloadPreview | null>(
     null,
   );
+  const [hintActive, setHintActive] = useState(false);
 
   const soundOn = runtime.soundEnabled;
   const reducedMotion = runtime.reducedMotion;
@@ -159,6 +233,84 @@ function MemoryMatchGameContent() {
   const completionPercent = totalPairs
     ? Math.min(100, Math.round((matches / totalPairs) * 100))
     : 0;
+
+  const getBackgroundMusic = useCallback(() => {
+    if (typeof window === 'undefined') return null;
+
+    if (!backgroundMusicRef.current) {
+      const music = new Audio(pianoChillMusic);
+      music.loop = true;
+      music.volume = MEMORY_MATCH_MUSIC_VOLUME;
+      music.preload = 'auto';
+      backgroundMusicRef.current = music;
+    }
+
+    return backgroundMusicRef.current;
+  }, []);
+
+  const pauseBackgroundMusic = useCallback((reset = false) => {
+    const music = backgroundMusicRef.current;
+    if (!music) return;
+
+    music.pause();
+    if (reset) {
+      music.currentTime = 0;
+    }
+  }, []);
+
+  const startBackgroundMusic = useCallback(() => {
+    const music = getBackgroundMusic();
+    if (!music) return;
+
+    music.volume = MEMORY_MATCH_MUSIC_VOLUME;
+    void music.play().catch(() => {
+      pauseBackgroundMusic();
+    });
+  }, [getBackgroundMusic, pauseBackgroundMusic]);
+
+  const playBackgroundMusic = useCallback(() => {
+    if (!soundOn) {
+      pauseBackgroundMusic();
+      return;
+    }
+
+    startBackgroundMusic();
+  }, [pauseBackgroundMusic, soundOn, startBackgroundMusic]);
+
+  useEffect(
+    () => {
+      const stopMusicOnPageExit = () => {
+        pauseBackgroundMusic(true);
+      };
+
+      window.addEventListener('pagehide', stopMusicOnPageExit);
+      window.addEventListener('beforeunload', stopMusicOnPageExit);
+
+      return () => {
+        window.removeEventListener('pagehide', stopMusicOnPageExit);
+        window.removeEventListener('beforeunload', stopMusicOnPageExit);
+
+        if (hintTimerRef.current) {
+          clearTimeout(hintTimerRef.current);
+        }
+        pauseBackgroundMusic(true);
+      };
+    },
+    [pauseBackgroundMusic],
+  );
+
+  useEffect(() => {
+    if (!soundOn) {
+      pauseBackgroundMusic();
+    }
+  }, [pauseBackgroundMusic, soundOn]);
+
+  const clearHintTimer = () => {
+    if (hintTimerRef.current) {
+      clearTimeout(hintTimerRef.current);
+      hintTimerRef.current = null;
+    }
+  };
 
   const updateGrade = (nextGrade: MemoryGrade) => {
     const nextCategory = getDefaultCategoryForGrade(nextGrade);
@@ -187,7 +339,11 @@ function MemoryMatchGameContent() {
     const deck: MatchCard[] = deckPreview.cards.map((card) => ({
       id: card.id,
       pairId: card.pairId,
+      contentId: card.contentId,
+      side: card.side,
       content: card.content,
+      displayType: card.displayType,
+      altText: card.altText,
       revealed: false,
       matched: false,
     }));
@@ -204,6 +360,7 @@ function MemoryMatchGameContent() {
     };
 
     completionInFlightRef.current = false;
+    clearHintTimer();
     runtime.beginRound();
     setCards(deck);
     setSelected([]);
@@ -218,17 +375,21 @@ function MemoryMatchGameContent() {
     setRoundPairTypes([category.matchType]);
     setRoundDeckMetadata(deckMetadata);
     setLastPreview(null);
+    setHintActive(false);
     setStatus('running');
+    playBackgroundMusic();
   };
 
   const pauseRound = () => {
     runtime.pauseRound();
+    pauseBackgroundMusic();
     setStatus('paused');
   };
 
   const resumeRound = () => {
     runtime.resumeRound();
     setStatus('running');
+    playBackgroundMusic();
   };
 
   const completeRound = async (
@@ -254,6 +415,9 @@ function MemoryMatchGameContent() {
     const updatedXP = (previous?.xp ?? totalXP) + roundXP;
     setXpEarned(roundXP);
     setTotalXP(updatedXP);
+    clearHintTimer();
+    setHintActive(false);
+    pauseBackgroundMusic(true);
     runtime.endRound();
 
     const mistakeCount = Math.max(0, snapshot.attempts - snapshot.matches);
@@ -329,6 +493,7 @@ function MemoryMatchGameContent() {
 
   const flip = (id: string) => {
     if (status !== 'running') return;
+    if (hintActive) return;
 
     const card = cards.find((currentCard) => currentCard.id === id);
     if (!card || card.revealed || card.matched || selected.length === 2) return;
@@ -396,6 +561,45 @@ function MemoryMatchGameContent() {
 
   const endRound = async () => {
     await completeRound('manual_end');
+  };
+
+  const revealHint = () => {
+    if (status !== 'running' || hintActive) return;
+
+    clearHintTimer();
+    setHintActive(true);
+    setSelected([]);
+    setCards((currentCards) =>
+      currentCards.map((card) =>
+        card.matched ? card : { ...card, revealed: true },
+      ),
+    );
+
+    hintTimerRef.current = setTimeout(
+      () => {
+        setCards((currentCards) =>
+          currentCards.map((card) =>
+            card.matched ? card : { ...card, revealed: false },
+          ),
+        );
+        setHintActive(false);
+        hintTimerRef.current = null;
+      },
+      reducedMotion ? 900 : 1400,
+    );
+  };
+
+  const toggleSound = () => {
+    if (soundOn) {
+      runtime.setSoundPreference('off');
+      pauseBackgroundMusic();
+      return;
+    }
+
+    runtime.setSoundPreference('on');
+    if (status === 'running') {
+      startBackgroundMusic();
+    }
   };
 
   const mastery = useMemo(
@@ -545,18 +749,19 @@ function MemoryMatchGameContent() {
             <button
               key={card.id}
               onClick={() => flip(card.id)}
-              disabled={card.matched || status !== 'running'}
+              disabled={card.matched || status !== 'running' || hintActive}
               aria-label={
                 card.matched
-                  ? `Matched card: ${card.content}`
+                  ? `Matched card: ${getCardAccessibleLabel(card)}`
                   : card.revealed
-                    ? `Revealed card: ${card.content}`
+                    ? `Revealed card: ${getCardAccessibleLabel(card)}`
                     : 'Face-down memory card'
               }
               aria-pressed={card.revealed || card.matched}
               data-memory-match-card-id={card.id}
               data-memory-match-pair-id={card.pairId}
               data-memory-match-card-content={card.content}
+              data-memory-match-card-display-type={card.displayType ?? 'text'}
               className={`relative flex aspect-[5/4] min-h-24 items-center justify-center overflow-hidden rounded-[1.2rem] border-2 px-3 py-3 text-center font-black shadow-lg outline-none focus-visible:ring-4 focus-visible:ring-sky-500 focus-visible:ring-offset-2 focus-visible:ring-offset-amber-50 disabled:cursor-default sm:min-h-28 ${
                 card.matched
                   ? 'border-lime-300 bg-lime-50 text-emerald-950 shadow-lime-300/30 ring-4 ring-lime-200/70'
@@ -589,9 +794,13 @@ function MemoryMatchGameContent() {
                       {MATCHED_SYMBOL}
                     </span>
                   )}
-                  <span className="relative block max-w-full rounded-xl bg-white/70 px-2 py-1 [overflow-wrap:anywhere]">
-                    {card.content}
-                  </span>
+                  {card.displayType === 'image' ? (
+                    <PictureCardFace card={card} />
+                  ) : (
+                    <span className="relative block max-w-full rounded-xl bg-white/25 px-2 py-1 shadow-sm [overflow-wrap:anywhere]">
+                      {card.content}
+                    </span>
+                  )}
                 </>
               ) : (
                 <span className="relative text-3xl drop-shadow-sm">
@@ -608,19 +817,16 @@ function MemoryMatchGameContent() {
           onResume={resumeRound}
           onEnd={() => void endRound()}
           soundOn={soundOn}
-          onToggleSound={() => runtime.setSoundPreference(soundOn ? 'off' : 'on')}
+          onToggleSound={toggleSound}
           reducedMotion={reducedMotion}
           onToggleMotion={() => runtime.setReducedMotion(!reducedMotion)}
         >
           <button
-            onClick={() =>
-              setCards((currentCards) =>
-                currentCards.map((card) => ({ ...card, revealed: true })),
-              )
-            }
-            className="min-h-11 rounded-xl bg-slate-700 px-4 py-2 font-semibold text-white"
+            onClick={revealHint}
+            disabled={status !== 'running' || hintActive}
+            className="min-h-11 rounded-xl bg-slate-700 px-4 py-2 font-semibold text-white disabled:cursor-not-allowed disabled:bg-slate-400"
           >
-            Hint Reveal
+            {hintActive ? 'Peeking...' : 'Hint Peek'}
           </button>
           <button
             onClick={startRound}
