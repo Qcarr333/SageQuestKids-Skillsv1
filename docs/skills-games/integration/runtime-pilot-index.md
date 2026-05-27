@@ -224,6 +224,36 @@ Round, local runtime preview, and `/gaming/memory-match` routing were preserved.
 No content expansion, backend/API/Supabase/dashboard/route migration, or
 assignment behavior was added.
 
+Checkpoint 12H.1 tightens the Memory Match visual layer against the available
+`/assets/skills/memory-match` direction. The game now uses the real classroom
+tabletop `background.png`, and the card/panel CSS mirrors the active asset
+package guidance: rounded educational cards, blue star card backs, cream
+revealed faces, lime matched state, soft classroom panels, and clean mobile
+spacing. The sprite and UI state sheets were used as visual references only; no
+sprite slicing or new asset paths were introduced. Shared content,
+randomization, auto-complete, manual early exit, runtime preview, and current
+route behavior were preserved. Content expansion remains deferred to 12I, and
+assignment mode remains future-only.
+
+Checkpoint 12I expands shared local Memory Match content without changing live
+game behavior. Kindergarten picture/word now has 40 records, Kindergarten
+beginning sound has 20 guided/future-sensitive records, 2nd grade addition has
+40 records, focus-8 addition remains at 13 records, and science/social studies
+starter term-definition banks each have 12 records for future category growth.
+Memory Match category config was not changed; standard UI categories remain the
+same. The expansion is local-first, database-ready, and still picked up through
+the shared content index.
+
+Checkpoint 12J verifies Memory Match as stable after shared content expansion,
+natural auto-complete, and asset-driven visual polish. Content QA confirmed 150
+shared records, no duplicate content IDs, no duplicate exact math equations, and
+current standard categories supporting 10, 12, 16, and 20-card boards. Live QA
+confirmed desktop/mobile ready states, 10-card and 20-card boards, card flips,
+manual End Round, auto-complete, development-only runtime preview metadata,
+unseeded randomization, and no backend/API/Supabase/REST traffic. Science and
+social studies pools are present for future category work but are not exposed as
+standard Memory Match UI categories.
+
 ## Recommended Next Checkpoints
 
 - 11: Continue additional runtime pilots using the game build packet template.
@@ -249,7 +279,7 @@ assignment behavior was added.
   auto-completion and mobile-friendly board presentation, if approved.
 - 12H: Focused Memory Match learner-flow QA/status pass, or begin mobile-friendly
   board presentation polish if explicitly approved.
-- 12I: Focused Memory Match visual/mobile QA/status pass, or pause for a merge
-  baseline before additional content/UI packets.
+- 13A: Move to the next approved game packet, or create an explicitly scoped
+  Memory Match future category/config packet.
 - Future content expansion planning for one approved game, with no backend work
   unless explicitly scoped.

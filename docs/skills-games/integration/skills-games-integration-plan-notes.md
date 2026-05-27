@@ -3473,3 +3473,225 @@ Recommended next implementation checkpoint:
 
 Exact resume instruction:
 Resume with Implementation Checkpoint 12I only if explicitly approved. Read `/docs/skills-games/integration/runtime-pilot-index.md`, `/docs/skills-games/integration/skills-game-content-data-strategy.md`, `/components/gaming/memory-match/MemoryMatchGame.tsx`, `/lib/skills/content/memory-match/memoryMatchCategories.ts`, `/lib/skills/content/memory-match/memoryMatchDeckPreview.ts`, and this notes file; preserve all current boundaries; keep `/gaming` routes intact; do not create API routes, Supabase migrations, dashboards, production writes, billing gates, route migration, landing page changes, Skills Hub visual redesign, Shape Shifter runtime, parent/teacher views, audible sound playback, assignment behavior, content expansion, or SessionTracker mounting; perform only the explicitly approved Memory Match QA/status pass or next scoped packet.
+
+## Implementation Checkpoint 12H.1 - Memory Match Asset-Driven Visual Polish Fix
+
+Status: Complete.
+
+Scope guard:
+- Memory Match only.
+- Visual polish and asset/design-reference integration only.
+- Small grade-selector label cleanup only.
+- No content expansion, runtime behavior change, randomization change, API routes, Supabase writes, Supabase migrations, dashboards, route migration, Skills Hub redesign, assignment dashboard behavior, SessionTracker, audible sound playback, or lint warning reduction.
+
+Asset/design files inspected:
+- `/assets/skills/memory-match/asset-manifest.md`
+- `/assets/skills/memory-match/animation-notes.md`
+- `/assets/skills/memory-match/sound-notes.md`
+- `/assets/skills/memory-match/reference/README.md`
+- `/assets/skills/memory-match/background.png`
+- `/assets/skills/memory-match/sprite-sheet.png`
+- `/assets/skills/memory-match/ui-state-sheet.png`
+- `/assets/skills/memory-match/interaction-state-diagram.png`
+
+Assets/design references used:
+- `background.png` is imported and used as the real Memory Match page background with a light readability overlay.
+- `sprite-sheet.png` informed the blue star card backs, cream card faces, lime matched state, dashed inner card borders, soft shadows, and classroom-card shape language.
+- `ui-state-sheet.png` informed the ready panel, active progress strip, clean board zone, and positive matched-card treatment.
+- `animation-notes.md` informed reduced-motion-safe hover/transition behavior.
+- `sound-notes.md` confirmed that all critical cues must remain visual because no audible sound playback was added.
+
+Important asset note:
+- The sprite sheet was not sliced because no formal atlas metadata exists. Card visuals are CSS-driven while following the active sheet direction.
+- The expected `interaction-states.md` file does not exist; the available active file is `interaction-state-diagram.png`.
+
+Files changed:
+- `/components/gaming/GradeSelector.tsx`
+- `/components/gaming/memory-match/MemoryMatchGame.tsx`
+- `/docs/skills-games/integration/skills-game-content-data-strategy.md`
+- `/docs/skills-games/integration/runtime-pilot-index.md`
+- `/docs/skills-games/integration/skills-games-integration-plan-notes.md`
+
+Visual changes:
+- Replaced the dark prototype page backdrop with the real bright classroom tabletop background.
+- Shifted Memory Match panels to warm white, sky, mint, and soft lavender treatments matching the asset package.
+- Added a small ready-state card preview using the blue star card-back style.
+- Reworked face-down cards into rounded blue educational card backs with dashed inner border, soft star motifs, and classroom-card shadows.
+- Reworked revealed cards into cream card faces with readable content and dashed inner border.
+- Reworked matched cards into a lime success state with a small check badge and positive glow.
+- Preserved responsive two-to-five-column board behavior and large mobile tap targets.
+
+Grade selector label cleanup:
+- `GradeSelector` now supports an optional visible label formatter.
+- Memory Match displays `K`, `1st`, `2nd`, `3rd`, `4th`, and `5th`.
+- The Kindergarten button keeps `aria-label="Kindergarten"` and the underlying value remains `Kindergarten`.
+- Memory Match top-bar grade display now shows `K` for Kindergarten while preserving game logic.
+
+Focused smoke results:
+- Desktop ready-state panel loaded with the asset-driven background and no horizontal overflow.
+- Desktop 10-card and 20-card boards rendered with large card targets, no horizontal overflow, ARIA labels/state, and hidden debug panel before end.
+- Mobile-ish ready-state panel loaded with no horizontal overflow and the K label available.
+- Mobile-ish 10-card and 20-card boards rendered with large card targets, no horizontal overflow, ARIA labels/state, and hidden debug panel before end.
+- Manual End Round still produced summary and runtime preview with `completionType: manual_end`.
+- Matching all pairs still produced auto-complete summary and runtime preview with `completionType: auto_complete`.
+- Focused smoke observed exactly two `[skills-runtime-preview]` logs for two completed rounds.
+- No `/api/skills`, Supabase, or `/rest/v1` requests were observed.
+
+Validation:
+- `cmd /c npm run lint` passed non-interactively with existing warnings.
+- `cmd /c npm run build` passed.
+- `cmd /c npx tsc --noEmit --pretty false` passed.
+
+Recommended next implementation checkpoint:
+- Implementation Checkpoint 12I - Memory Match content expansion, or a focused visual/mobile QA/status pass if preferred before content work.
+
+Exact resume instruction:
+Resume with Implementation Checkpoint 12I only if explicitly approved. Read `/docs/skills-games/integration/runtime-pilot-index.md`, `/docs/skills-games/integration/skills-game-content-data-strategy.md`, `/components/gaming/memory-match/MemoryMatchGame.tsx`, `/components/gaming/GradeSelector.tsx`, `/assets/skills/memory-match/asset-manifest.md`, `/assets/skills/memory-match/reference/README.md`, `/lib/skills/content/memory-match/memoryMatchCategories.ts`, `/lib/skills/content/memory-match/memoryMatchDeckPreview.ts`, and this notes file; preserve all current boundaries; keep `/gaming` routes intact; do not create API routes, Supabase migrations, dashboards, production writes, billing gates, route migration, landing page changes, Skills Hub visual redesign, Shape Shifter runtime, parent/teacher views, audible sound playback, assignment behavior, randomization changes, or SessionTracker mounting; perform only the explicitly approved Memory Match content or QA/status packet.
+
+## Implementation Checkpoint 12I - Memory Match Content Expansion Batch 2
+
+Status: Complete.
+
+Scope guard:
+- Memory Match shared local content expansion only.
+- No UI redesign, mobile redesign, visual redesign, runtime behavior change, auto-complete change, shared shell change, API routes, Supabase writes, Supabase migrations, dashboards, route migration, Skills Hub redesign, assignment dashboard behavior, SessionTracker, audible sound playback, or lint warning reduction.
+
+Files changed:
+- `/lib/skills/content/literacy/literacyContent.ts`
+- `/lib/skills/content/math/mathContent.ts`
+- `/lib/skills/content/science/scienceContent.ts`
+- `/lib/skills/content/social-studies/socialStudiesContent.ts`
+- `/docs/skills-games/integration/skills-game-content-data-strategy.md`
+- `/docs/skills-games/integration/runtime-pilot-index.md`
+- `/docs/skills-games/integration/skills-games-integration-plan-notes.md`
+
+Content added by category:
+- Kindergarten Picture/Word: added 20 concrete early-reader noun records: bed, bird, bus, cow, duck, egg, fan, goat, hand, house, milk, nest, pig, rain, sock, spoon, train, web, yard, zoo.
+- Kindergarten Beginning Sound: added 8 clear letter/sound examples: E/egg, G/goat, I/igloo, J/jam, N/nest, O/owl, P/pig, R/rain.
+- 2nd Grade Math Addition: added 21 non-focus-8 addition records with stable IDs and metadata for `operation`, `addendA`, `addendB`, and `sum`.
+- Science term/definition: added 9 simple early-elementary records for plants, weather, and matter.
+- Social Studies term/definition: added 9 simple early-elementary records for maps, community, civics, and culture.
+
+Total eligible record counts:
+- `k-uppercase-lowercase`: 26 eligible pairs.
+- `k-picture-word`: 40 eligible pairs.
+- `k-beginning-sound`: 20 eligible pairs, still guided/future-sensitive.
+- `2nd-math-addition`: 40 eligible records.
+- `2nd-math-addition-8s`: 13 `focusValue: 8` records.
+- Science term-definition starter bank: 12 records.
+- Social studies term-definition starter bank: 12 records.
+
+Card-count support status:
+- Existing 10, 12, 16, and 20-card options are supported for current standard categories.
+- `k-beginning-sound` and `2nd-math-addition-8s` also have enough eligible pairs for 10, 12, 16, and 20-card preview/future modes.
+- Science/social studies banks are not exposed in the standard Memory Match UI yet; no category config was added.
+
+Content QA:
+- All new records export through existing subject content arrays.
+- `/lib/skills/content/index.ts` picks up new records through the existing `allSkillContent` export.
+- Content check confirmed 150 total shared content records, no duplicate content IDs, and no duplicate math equations.
+
+Memory Match smoke results:
+- `/gaming/memory-match` loaded.
+- Category selector still worked.
+- Card-count selector still worked.
+- Existing standard categories produced playable boards.
+- 20-card board still worked.
+- Randomization still produced varied board order across normal starts.
+- Auto-complete still worked.
+- Manual End Round still worked.
+- Runtime preview still appeared.
+- No `/api/skills`, Supabase, or `/rest/v1` calls were observed.
+
+Validation:
+- `cmd /c npm run lint` passed non-interactively with existing warnings.
+- `cmd /c npm run build` passed.
+- `cmd /c npx tsc --noEmit --pretty false` passed.
+
+Recommended next implementation checkpoint:
+- Implementation Checkpoint 12J - Focused Memory Match post-expansion QA/status pass, or an explicitly approved new Memory Match category/config packet.
+
+Exact resume instruction:
+Resume with Implementation Checkpoint 12J only if explicitly approved. Read `/docs/skills-games/integration/runtime-pilot-index.md`, `/docs/skills-games/integration/skills-game-content-data-strategy.md`, `/lib/skills/content/literacy/literacyContent.ts`, `/lib/skills/content/math/mathContent.ts`, `/lib/skills/content/science/scienceContent.ts`, `/lib/skills/content/social-studies/socialStudiesContent.ts`, `/lib/skills/content/memory-match/memoryMatchCategories.ts`, `/lib/skills/content/memory-match/memoryMatchDeckPreview.ts`, `/components/gaming/memory-match/MemoryMatchGame.tsx`, and this notes file; preserve all current boundaries; keep `/gaming` routes intact; do not create API routes, Supabase migrations, dashboards, production writes, billing gates, route migration, landing page changes, Skills Hub visual redesign, Shape Shifter runtime, parent/teacher views, audible sound playback, assignment behavior, randomization changes, UI redesign, or SessionTracker mounting; perform only the explicitly approved Memory Match QA/status or category/config packet.
+
+## Implementation Checkpoint 12J - Memory Match Final Content + Visual QA Status Pass
+
+Status: Complete.
+
+Scope guard:
+- QA and documentation only.
+- Memory Match only.
+- No new content expansion, UI redesign, mobile redesign, runtime behavior change, category config change, API routes, Supabase writes, Supabase migrations, dashboards, route migration, Skills Hub redesign, assignment dashboard behavior, SessionTracker, audible sound playback, or lint warning reduction.
+
+Files changed:
+- `/docs/skills-games/integration/skills-game-content-data-strategy.md`
+- `/docs/skills-games/integration/runtime-pilot-index.md`
+- `/docs/skills-games/integration/skills-games-integration-plan-notes.md`
+
+Content QA results:
+- Total shared content count: 150.
+- Duplicate content IDs: none.
+- Duplicate exact math equations: none.
+- `k-uppercase-lowercase`: 26 eligible pairs.
+- `k-picture-word`: 40 eligible pairs.
+- `k-beginning-sound`: 20 eligible pairs, guided/future-sensitive.
+- `2nd-math-addition`: 40 eligible records.
+- `2nd-math-addition-8s`: 13 `focusValue: 8` records, standard-game preview/future-assignment oriented.
+- Science term-definition starter bank: 12 records.
+- Social studies term-definition starter bank: 12 records.
+- Current standard categories `k-uppercase-lowercase`, `k-picture-word`, and `2nd-math-addition` all support 10, 12, 16, and 20-card boards.
+- Science/social studies content is present for future category work but is not exposed as standard Memory Match UI.
+
+Gameplay QA results:
+- `/gaming/memory-match` loaded.
+- Ready/setup panel appeared.
+- Category selector worked.
+- Card-count selector worked.
+- 10-card board worked.
+- 20-card board worked.
+- Cards flipped.
+- Matching worked.
+- Manual End Round worked before completion.
+- Auto-complete worked when all pairs were matched.
+- Summary appeared for both completion paths.
+- Development-only runtime preview appeared after completion.
+- `[skills-runtime-preview]` logged once per completion.
+- No `/api/skills`, Supabase, or `/rest/v1` calls were observed.
+
+Visual/mobile QA results:
+- Desktop ready state looked polished and had no horizontal overflow.
+- Desktop 10-card and 20-card boards looked polished and usable.
+- Mobile-ish ready state was usable.
+- Mobile-ish 10-card and 20-card boards were usable.
+- Cards remained large enough to tap: desktop cards were at least 188x151 in the smoke, and mobile-ish cards were 170x136.
+- Text remained readable in the tested revealed cards.
+- Background/card visuals remained child-friendly and not distracting.
+- Screenshots were saved under `/qa-artifacts/memory-match-12j/`.
+
+Runtime QA results:
+- `previewOnly` remained true.
+- `moduleId/gameKey` remained `memory_match`.
+- `sessionId` existed.
+- `roundId` existed.
+- Metadata included selected category/deck metadata.
+- Metadata included `completionType: manual_end` for manual End Round.
+- Metadata included `completionType: auto_complete` for natural completion.
+- Randomization remained unseeded for normal gameplay; four tested starts produced four unique board orders.
+- Seed UI was not exposed.
+
+Validation:
+- `cmd /c npm run lint` passed non-interactively with existing warnings.
+- `cmd /c npm run build` passed.
+- `cmd /c npx tsc --noEmit --pretty false` passed.
+
+Issues found:
+- No blocking issues found.
+- Existing lint warnings remain outside this checkpoint's scope.
+- Science/social studies category exposure remains future work by design.
+- Assignment mode remains future-only.
+
+Recommended next implementation checkpoint:
+- Implementation Checkpoint 13A - move to the next approved game packet, or create an explicitly scoped Memory Match future category/config packet.
+
+Exact resume instruction:
+Resume with Implementation Checkpoint 13A only if explicitly approved. Read `/docs/skills-games/integration/runtime-pilot-index.md`, `/docs/skills-games/integration/skills-game-content-data-strategy.md`, `/docs/skills-games/integration/game-build-packet-template.md`, `/lib/skills/runtime/README.md`, and this notes file; preserve all current boundaries; keep `/gaming` routes intact unless route migration is explicitly scoped; do not create API routes, Supabase migrations, dashboards, production writes, billing gates, landing page changes, Skills Hub visual redesign, Shape Shifter runtime, parent/teacher views, audible sound playback, assignment behavior, randomization changes, UI redesign, or SessionTracker mounting unless explicitly approved in the next packet.

@@ -234,3 +234,54 @@ Checkpoint 12H visual/mobile presentation note:
   were preserved.
 - No new content records, assignment behavior, backend/API/Supabase/dashboard
   work, or route migration was added.
+
+Checkpoint 12H.1 asset-driven polish note:
+
+- Memory Match visual polish was aligned more closely to the active
+  `/assets/skills/memory-match` package.
+- The live game uses the real `background.png` classroom tabletop treatment.
+- `sprite-sheet.png`, `ui-state-sheet.png`, `animation-notes.md`,
+  `sound-notes.md`, `asset-manifest.md`, and `reference/README.md` were used as
+  design references for card backs, card faces, matched state, panel treatment,
+  and reduced-motion-safe visual behavior.
+- The sprite sheet was not sliced because no formal atlas metadata exists; card
+  states are CSS-driven and responsive.
+- Shared content, normal unseeded randomization, auto-completion, manual early
+  exit, and local runtime preview behavior were preserved.
+- Content expansion remains deferred to 12I. Assignment mode remains
+  future-only.
+
+Checkpoint 12I content expansion note:
+
+- Memory Match shared local content received a second expansion batch.
+- Kindergarten picture/word expanded to 40 total concrete early-reader noun
+  records.
+- Kindergarten beginning sound expanded to 20 total clear letter/sound examples
+  and remains guided/future-sensitive.
+- 2nd grade addition expanded to 40 total addition records, with 13 focus-8
+  facts preserved for the existing focus category.
+- Science and social studies starter term-definition banks expanded to 12
+  records each for future category growth, but no standard Memory Match category
+  config was added for them in this checkpoint.
+- All new records remain local-first and database-ready, export through the
+  subject content banks, and are picked up by `/lib/skills/content/index.ts`.
+- No UI, runtime, randomization, backend, Supabase, dashboard, route, or
+  assignment behavior changed.
+
+Checkpoint 12J final content + visual QA note:
+
+- Memory Match passed final content and visual QA after content expansion,
+  natural auto-complete, and asset-driven board polish.
+- Content QA confirmed 150 shared records, no duplicate content IDs, and no
+  duplicate exact math equations.
+- Current standard categories remain stable and support 10, 12, 16, and 20-card
+  boards.
+- Science and social studies starter records are present as future
+  category-ready pools, but they are not exposed as standard Memory Match UI
+  categories.
+- Live QA confirmed desktop/mobile ready states, 10-card and 20-card boards,
+  card flipping, matching, manual early exit, natural auto-complete, runtime
+  preview metadata, unseeded randomization, and no backend/API/Supabase/REST
+  traffic.
+- Assignment mode remains future-only. No backend/API/Supabase/dashboard/route
+  behavior was added.

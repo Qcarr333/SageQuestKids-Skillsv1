@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
 import { GradeSelector } from '@/components/gaming/GradeSelector';
 import { GameControlRow } from '@/components/gaming/shared/GameControlRow';
 import { GameTopBar } from '@/components/gaming/shared/GameTopBar';
@@ -9,6 +10,7 @@ import { SkillsRuntimeDebugPanel } from '@/components/skills/runtime/SkillsRunti
 import { calculateLevelFromXP, getUserGameProgress, saveUserGameProgress } from '@/lib/gaming/progress';
 import { playCompleteSound, playCorrectSound, playTryAgainSound } from '@/lib/gaming/soundEffects';
 import { logSkillPayloadPreview } from '@/lib/skills/runtime/skillsPayloadPreview';
+import memoryMatchBackground from '@/assets/skills/memory-match/background.png';
 import type {
   SkillDifficulty,
   SkillPayloadPreview,
@@ -27,6 +29,15 @@ import { RoundSummary } from './RoundSummary';
 const GAME_KEY = 'memory_match';
 const DEFAULT_MEMORY_MATCH_CATEGORY_ID = '2nd-math-addition';
 const STANDARD_MEMORY_MATCH_CATEGORIES = getStandardMemoryMatchCategories();
+const CARD_BACK_SYMBOL = '\u2605';
+const MATCHED_SYMBOL = '\u2713';
+const MEMORY_MATCH_CARD_TRANSITION =
+  'transition-[border-color,box-shadow,transform,background-color] duration-200';
+const memoryMatchBackgroundStyle = {
+  backgroundImage: `linear-gradient(180deg, rgba(255, 252, 240, 0.86), rgba(209, 248, 243, 0.72)), url(${memoryMatchBackground.src})`,
+  backgroundSize: 'cover',
+  backgroundPosition: 'center top',
+} satisfies CSSProperties;
 
 type MemoryMatchDeckMetadata = SkillRoundResultMetadata & {
   selectedCategoryId: string;
@@ -94,6 +105,10 @@ function getCategoryMastery(category: MemoryMatchCategoryConfig) {
 
 function getAccuracyPercent(matches: number, attempts: number) {
   return attempts ? Math.round((matches / attempts) * 100) : 0;
+}
+
+function getVisibleGradeLabel(grade: string) {
+  return grade === 'Kindergarten' ? 'K' : grade;
 }
 
 export function MemoryMatchGame() {
@@ -391,58 +406,76 @@ function MemoryMatchGameContent() {
     cards.length <= 12
       ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4'
       : 'grid-cols-2 sm:grid-cols-4 lg:grid-cols-5';
+  const displayGrade = getVisibleGradeLabel(grade);
 
   return (
-    <main className="min-h-screen bg-gradient-to-b from-slate-950 via-indigo-950 to-sky-900 px-3 py-4 text-white sm:px-4 sm:py-6">
+    <main
+      className="min-h-screen px-3 py-4 text-slate-950 sm:px-4 sm:py-6"
+      style={memoryMatchBackgroundStyle}
+    >
       <div className="mx-auto max-w-6xl space-y-4">
         <GameTopBar
           title="Memory Match"
-          grade={grade}
+          grade={displayGrade}
           xpEarned={xpEarned}
           accuracyLabel={`Matches: ${matches} - Accuracy: ${accuracy}%`}
           streak={streak}
         />
         {status === 'ready' && (
-          <section className="rounded-2xl border border-sky-300/20 bg-white/10 p-4 shadow-2xl shadow-slate-950/20 sm:p-5">
+          <section className="rounded-[1.5rem] border border-white/80 bg-white/85 p-4 shadow-2xl shadow-sky-900/10 ring-1 ring-sky-100/80 backdrop-blur-sm sm:p-5">
             <div className="grid gap-4 lg:grid-cols-[1fr_1.1fr] lg:items-end">
               <div className="space-y-3">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-200">
+                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-sky-700">
                     Ready to play
                   </p>
-                  <h1 className="mt-1 text-2xl font-bold text-white sm:text-3xl">
+                  <h1 className="mt-1 text-2xl font-black text-blue-900 sm:text-3xl">
                     Build a Memory Match board
                   </h1>
-                  <p className="mt-2 max-w-2xl text-sm leading-6 text-sky-100">
+                  <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-700">
                     Pick a skill set, choose a board size, then match each clue with
                     its partner.
                   </p>
                 </div>
-                <div className="flex flex-wrap gap-2 text-xs font-semibold text-sky-50">
-                  <span className="rounded-full border border-cyan-200/30 bg-cyan-200/10 px-3 py-1">
+                <div className="flex flex-wrap gap-2 text-xs font-bold text-slate-700">
+                  <span className="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sky-800">
                     {requestedCardCount / 2} pairs
                   </span>
-                  <span className="rounded-full border border-emerald-200/30 bg-emerald-200/10 px-3 py-1">
+                  <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-emerald-800">
                     {mastery}
                   </span>
-                  <span className="rounded-full border border-violet-200/30 bg-violet-200/10 px-3 py-1">
+                  <span className="rounded-full border border-violet-200 bg-violet-50 px-3 py-1 text-violet-800">
                     Tap, click, or keyboard
                   </span>
                 </div>
+                <div
+                  aria-hidden="true"
+                  className="grid max-w-sm grid-cols-2 gap-3 rounded-2xl border border-dashed border-sky-200 bg-sky-50/80 p-3 sm:grid-cols-4"
+                >
+                  {[0, 1, 2, 3].map((previewCard) => (
+                    <span
+                      key={previewCard}
+                      className="flex aspect-[5/4] items-center justify-center rounded-2xl border-2 border-white bg-sky-300 text-2xl font-black text-white shadow-md shadow-sky-900/10 ring-1 ring-sky-200"
+                    >
+                      {CARD_BACK_SYMBOL}
+                    </span>
+                  ))}
+                </div>
               </div>
-              <div className="grid gap-3 rounded-2xl border border-white/10 bg-slate-950/45 p-3 sm:grid-cols-2 sm:p-4">
+              <div className="grid gap-3 rounded-[1.35rem] border border-sky-100 bg-white/90 p-3 shadow-xl shadow-sky-900/10 sm:grid-cols-2 sm:p-4">
                 <div className="sm:col-span-2">
                   <GradeSelector
                     selectedGrade={grade}
+                    getGradeLabel={getVisibleGradeLabel}
                     onChange={(nextGrade) => updateGrade(nextGrade as MemoryGrade)}
                   />
                 </div>
-                <label className="space-y-2 text-sm font-semibold text-sky-100">
+                <label className="space-y-2 text-sm font-bold text-blue-900">
                   <span>Category</span>
                   <select
                     value={selectedCategory.categoryId}
                     onChange={(event) => updateCategory(event.target.value)}
-                    className="min-h-11 w-full rounded-xl border border-sky-300/30 bg-slate-950 px-3 py-2 text-white outline-none focus-visible:ring-2 focus-visible:ring-cyan-200"
+                    className="min-h-11 w-full rounded-xl border border-sky-200 bg-white px-3 py-2 text-slate-900 outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
                   >
                     {categoryOptions.map((category) => (
                       <option key={category.categoryId} value={category.categoryId}>
@@ -451,14 +484,14 @@ function MemoryMatchGameContent() {
                     ))}
                   </select>
                 </label>
-                <label className="space-y-2 text-sm font-semibold text-sky-100">
+                <label className="space-y-2 text-sm font-bold text-blue-900">
                   <span>Board size</span>
                   <select
                     value={requestedCardCount}
                     onChange={(event) =>
                       setRequestedCardCount(Number(event.target.value))
                     }
-                    className="min-h-11 w-full rounded-xl border border-sky-300/30 bg-slate-950 px-3 py-2 text-white outline-none focus-visible:ring-2 focus-visible:ring-cyan-200"
+                    className="min-h-11 w-full rounded-xl border border-sky-200 bg-white px-3 py-2 text-slate-900 outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
                   >
                     {cardCountOptions.map((cardCount) => (
                       <option key={cardCount} value={cardCount}>
@@ -471,32 +504,32 @@ function MemoryMatchGameContent() {
             </div>
           </section>
         )}
-        <section className="rounded-2xl border border-sky-300/20 bg-white/10 p-4 ring-1 ring-sky-300/10">
+        <section className="rounded-[1.35rem] border border-white/80 bg-white/85 p-4 shadow-xl shadow-sky-900/10 ring-1 ring-sky-100/80 backdrop-blur-sm">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="text-sm font-semibold text-white">
+              <p className="text-sm font-black text-blue-900">
                 {selectedCategory.label}
               </p>
-              <p className="text-sm text-sky-100">
+              <p className="text-sm text-slate-700">
                 Match all pairs to complete the board. End Round is available as
                 an early exit.
               </p>
             </div>
-            <div className="flex flex-wrap gap-2 text-xs font-semibold text-sky-50">
-              <span className="rounded-full bg-slate-950/55 px-3 py-1">
+            <div className="flex flex-wrap gap-2 text-xs font-bold">
+              <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-emerald-800">
                 {matches}/{totalPairs} pairs
               </span>
-              <span className="rounded-full bg-slate-950/55 px-3 py-1">
+              <span className="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sky-800">
                 {attempts} attempts
               </span>
-              <span className="rounded-full bg-slate-950/55 px-3 py-1">
+              <span className="rounded-full border border-violet-200 bg-violet-50 px-3 py-1 text-violet-800">
                 {accuracy}% accuracy
               </span>
             </div>
           </div>
-          <div className="mt-4 h-3 overflow-hidden rounded-full bg-slate-950/55">
+          <div className="mt-4 h-3 overflow-hidden rounded-full border border-sky-100 bg-sky-50">
             <div
-              className={`h-full rounded-full bg-gradient-to-r from-cyan-300 to-emerald-300 ${
+              className={`h-full rounded-full bg-gradient-to-r from-sky-400 via-emerald-300 to-lime-300 ${
                 reducedMotion ? '' : 'transition-all duration-300'
               }`}
               style={{ width: `${completionPercent}%` }}
@@ -506,7 +539,7 @@ function MemoryMatchGameContent() {
         </section>
         <section
           aria-label="Memory Match board"
-          className={`mx-auto grid w-full max-w-5xl gap-2 sm:gap-3 ${cardGridClass}`}
+          className={`mx-auto grid w-full max-w-5xl gap-2 rounded-[1.75rem] border border-white/70 bg-white/55 p-2 shadow-2xl shadow-sky-900/10 ring-1 ring-sky-100/70 backdrop-blur-sm sm:gap-3 sm:p-4 ${cardGridClass}`}
         >
           {cards.map((card) => (
             <button
@@ -524,21 +557,47 @@ function MemoryMatchGameContent() {
               data-memory-match-card-id={card.id}
               data-memory-match-pair-id={card.pairId}
               data-memory-match-card-content={card.content}
-              className={`flex aspect-[5/4] min-h-24 items-center justify-center rounded-2xl border px-3 py-3 text-center font-bold shadow-lg shadow-slate-950/20 outline-none focus-visible:ring-4 focus-visible:ring-cyan-200 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 disabled:cursor-default sm:min-h-28 ${
+              className={`relative flex aspect-[5/4] min-h-24 items-center justify-center overflow-hidden rounded-[1.2rem] border-2 px-3 py-3 text-center font-black shadow-lg outline-none focus-visible:ring-4 focus-visible:ring-sky-500 focus-visible:ring-offset-2 focus-visible:ring-offset-amber-50 disabled:cursor-default sm:min-h-28 ${
                 card.matched
-                  ? 'border-emerald-200 bg-emerald-300/25 text-emerald-50'
+                  ? 'border-lime-300 bg-lime-50 text-emerald-950 shadow-lime-300/30 ring-4 ring-lime-200/70'
                   : card.revealed
-                    ? 'border-cyan-200 bg-cyan-100 text-slate-950'
-                    : 'border-indigo-300/30 bg-slate-900 text-cyan-100'
+                    ? 'border-sky-300 bg-amber-50 text-blue-950 shadow-sky-200/50'
+                    : 'border-white bg-sky-300 text-white shadow-sky-900/20 ring-1 ring-sky-400/30'
               } ${
                 !card.matched && !reducedMotion
-                  ? 'transition duration-200 hover:-translate-y-0.5 hover:border-cyan-200'
+                  ? `${MEMORY_MATCH_CARD_TRANSITION} hover:-translate-y-0.5 hover:border-sky-200 hover:shadow-xl`
                   : ''
               } ${grade === 'Kindergarten' ? 'text-2xl' : 'text-lg sm:text-xl'}`}
             >
-              <span className="block max-w-full [overflow-wrap:anywhere]">
-                {card.revealed || card.matched ? card.content : '?'}
-              </span>
+              {!card.revealed && !card.matched && (
+                <>
+                  <span className="absolute inset-2 rounded-[0.95rem] border border-dashed border-white/70" />
+                  <span className="absolute left-3 top-2 text-sm text-white/65">
+                    {CARD_BACK_SYMBOL}
+                  </span>
+                  <span className="absolute bottom-2 right-3 text-sm text-white/65">
+                    {CARD_BACK_SYMBOL}
+                  </span>
+                  <span className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(255,255,255,0.45),transparent_18%),radial-gradient(circle_at_75%_30%,rgba(255,255,255,0.36),transparent_15%),radial-gradient(circle_at_45%_75%,rgba(255,255,255,0.32),transparent_16%)]" />
+                </>
+              )}
+              {card.revealed || card.matched ? (
+                <>
+                  <span className="absolute inset-2 rounded-[0.95rem] border border-dashed border-sky-200/90" />
+                  {card.matched && (
+                    <span className="absolute right-2 top-2 flex size-7 items-center justify-center rounded-full bg-lime-500 text-sm font-black text-white shadow-md shadow-lime-300/50">
+                      {MATCHED_SYMBOL}
+                    </span>
+                  )}
+                  <span className="relative block max-w-full rounded-xl bg-white/70 px-2 py-1 [overflow-wrap:anywhere]">
+                    {card.content}
+                  </span>
+                </>
+              ) : (
+                <span className="relative text-3xl drop-shadow-sm">
+                  {CARD_BACK_SYMBOL}
+                </span>
+              )}
             </button>
           ))}
         </section>
