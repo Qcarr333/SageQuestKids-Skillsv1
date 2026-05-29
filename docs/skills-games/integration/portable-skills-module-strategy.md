@@ -193,10 +193,10 @@ Future Reading, Math, and Code modules can follow the same pattern:
 
 ## 8. Checkpoint 12N Migration-Readiness Notes
 
-The portable Memory Match package is currently a copied transfer package, not a
-fully detached library. It works in this isolated project because root app
-aliases still resolve imports such as `@/components/*`, `@/lib/*`,
-`@/assets/*`, and `@/skills/*`.
+Historical 12N note: the portable Memory Match package was a copied transfer
+package, not a fully detached library. At that point, it worked in this isolated
+project because root app aliases still resolved imports such as
+`@/components/*`, `@/lib/*`, `@/assets/*`, and `@/skills/*`.
 
 Before copying the package into the main Sage Quest Kids project:
 
@@ -215,4 +215,32 @@ The reusable process for future games is documented in:
 
 ```text
 /skills/src/modules/skills/docs/skills-development-framework.md
+```
+
+## 9. Checkpoint 13Z First-Two-Build Closure Notes
+
+Checkpoint 13Z closes the Memory Match portable import surface and records the
+first-two-build closure status for Memory Match and Word Builder Farm.
+
+Current first-two-build classification:
+
+- Memory Match: transferable with required platform adapter stubs.
+- Word Builder Farm: transferable with required platform adapter stubs.
+
+The target main project must still provide or stub:
+
+- progress persistence through `src/core/progress`
+- sound helpers through `src/core/audio`
+- Healthy Play/accessibility runtime through `src/core/healthy-play`
+- future feature flags through `src/core/feature-flags`
+- future auth/profile identity through `src/core/auth`
+- future analytics/progress API through `src/core/analytics`
+
+The route wrapper rule remains unchanged: root app routes live under
+`app/skills/[game]/page.tsx` and import from `src/modules/skills/*`.
+
+The first-two-build audit lives at:
+
+```text
+/skills/src/modules/skills/docs/first-two-builds-closure-audit.md
 ```

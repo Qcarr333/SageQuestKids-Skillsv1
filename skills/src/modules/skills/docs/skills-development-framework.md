@@ -151,6 +151,12 @@ Before visual polish:
 - use real background/assets when practical
 - do not invent asset paths
 - do not slice sprites unless atlas metadata exists
+- prefer direct extracted assets when they are available
+- keep game backgrounds visible instead of covering them with edge-to-edge
+  panels
+- make gameplay fit one desktop screen at 100% whenever practical
+- request extracted assets or atlas coordinates when sprite/UI sheets cannot be
+  safely used
 - keep layout mobile-first
 - keep touch targets large
 - keep text readable at mobile widths
@@ -234,6 +240,10 @@ Before transfer:
 - keep Skills-owned runtime, content, assets, and game components under
   `src/modules/skills/*`
 - keep platform services under `src/core/*`
+- make adapter requirements explicit for progress, sound, Healthy Play, auth,
+  analytics, and feature flags
+- include module-local type declarations for non-code asset imports such as
+  audio files when the module imports them directly
 - add feature flags before release
 - keep staging and production promotion separate
 - verify route wrappers remain thin
@@ -241,6 +251,17 @@ Before transfer:
 Platform-level services should include auth, billing, entitlements, analytics,
 permissions, feature flags, API clients, and release gates. The Skills module
 should consume those through adapters or props once scoped.
+
+First-two-build transfer baseline from 13Z:
+
+- Memory Match and Word Builder Farm are both closed as learner-facing local
+  Skills builds.
+- Both are classified as transferable with required platform adapter stubs.
+- Direct game imports should be module-local before a game is considered
+  portable.
+- Shared adapter requirements for progress, sound, and Healthy Play must be
+  documented before transfer.
+- A thin root route wrapper is still required for each game in the target app.
 
 ## 13. Definition Of Done
 
@@ -256,4 +277,3 @@ A game checkpoint is done when:
 - docs are updated
 - known limitations are recorded
 - no scope creep was introduced
-

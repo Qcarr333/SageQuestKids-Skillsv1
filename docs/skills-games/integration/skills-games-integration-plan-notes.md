@@ -4209,3 +4209,1323 @@ Recommended next implementation checkpoint:
 
 Exact resume instruction:
 Resume with Implementation Checkpoint 13A only if explicitly approved. Read `/skills/src/modules/skills/docs/skills-development-framework.md`, `/skills/README.md`, `/docs/skills-games/integration/runtime-pilot-index.md`, `/docs/skills-games/integration/portable-skills-module-strategy.md`, `/docs/skills-games/integration/game-build-packet-template.md`, `/lib/skills/runtime/README.md`, and this notes file; keep work to the approved game packet; preserve `/skills/memory-match` and `/gaming/memory-match`; do not create API routes, Supabase migrations, dashboards, production writes, billing gates, landing page changes, Skills Hub visual redesign, Shape Shifter runtime, parent/teacher views, assignment behavior, randomization changes, shared runtime changes, route migration, or SessionTracker mounting unless explicitly approved.
+
+## Implementation Checkpoint 13A/B - Word Builder Farm Review + Portable Module Copy + Closed-Module Plan
+
+Status: Complete.
+
+Scope guard:
+- Word Builder Farm only.
+- Review, portable copy, and closed-module import-path planning only.
+- No `/skills/word-builder-farm` route added.
+- No live `/gaming/word-builder-farm` behavior, UI, content, runtime, audio,
+  API, Supabase, dashboard, assignment, SessionTracker, or lint-warning changes.
+
+Files/folders copied:
+- `/components/gaming/word-builder-farm`
+  -> `/skills/src/modules/skills/components/games/word-builder-farm`
+- `/assets/skills/word-builder-farm`
+  -> `/skills/src/modules/skills/assets/word-builder-farm`
+- `/docs/skills-games/initial-build-prompts/Game-4-Word-Builder-Farm.md`
+  -> `/skills/src/modules/skills/docs/games/word-builder-farm/initial-build-prompt.md`
+- `/docs/skills-games/refinement-prompts/word-builder-farm-refinement-prompt.md`
+  -> `/skills/src/modules/skills/docs/games/word-builder-farm/refinement-prompt.md`
+
+Files reviewed:
+- `/components/gaming/word-builder-farm/WordBuilderFarmGame.tsx`
+- `/components/gaming/word-builder-farm/RoundSummary.tsx`
+- `/components/gaming/word-builder-farm/tasks.ts`
+- `/components/gaming/word-builder-farm/types.ts`
+- `/app/gaming/word-builder-farm/page.tsx`
+- `/assets/skills/word-builder-farm/*`
+- `/docs/skills-games/initial-build-prompts/Game-4-Word-Builder-Farm.md`
+- `/docs/skills-games/refinement-prompts/word-builder-farm-refinement-prompt.md`
+- `/skills/src/modules/skills/docs/skills-development-framework.md`
+- `/docs/skills-games/integration/runtime-pilot-index.md`
+- `/docs/skills-games/integration/portable-skills-module-strategy.md`
+
+Documentation created/updated:
+- Created
+  `/skills/src/modules/skills/docs/games/word-builder-farm/word-builder-farm-migration-readiness.md`.
+- Updated `/skills/README.md`.
+- Updated `/docs/skills-games/integration/runtime-pilot-index.md`.
+- Updated `/docs/skills-games/integration/skills-games-integration-plan-notes.md`.
+
+Current Word Builder Farm status:
+- Current live route remains `/gaming/word-builder-farm`.
+- Future route target is `/skills/word-builder-farm`, not added yet.
+- Runtime integration is already present with `SkillsGameRuntimeShell`,
+  `useSkillsGameRuntime`, local preview payloads, debug panel, and
+  `[skills-runtime-preview]` logging.
+- Gameplay loop is functional for typing/spelling tasks but still early.
+- Task bank is small: 2 Kindergarten tasks and 1 task each for 1st through 5th.
+- Asset package is strong and includes background, sprite sheets, UI state
+  sheets, growth sheets, interaction diagrams, manifest, animation notes, sound
+  notes, and reference README.
+- Mobile/tablet readiness is partial.
+- Accessibility readiness is partial.
+- Audio readiness is documented only; future background music should follow the
+  Memory Match `Piano-chill.mp3` rules.
+
+Import-path audit summary:
+- Portable copy still imports root aliases from `@/components/*` and `@/lib/*`.
+- Skills-owned imports to rewrite later include Skills runtime/debug/preview
+  helpers and module-local assets/content.
+- Shared game UI dependencies to close or relocate include `GradeSelector`,
+  `GameControlRow`, `GameTopBar`, `VisualKeyboard`, `HandPlacementGuide`, and
+  `KeyboardCoachDock`.
+- Platform-owned dependencies that should later come through `src/core/*`
+  adapters include progress persistence, sound helpers, Healthy Play,
+  auth/profile context, analytics, feature flags, and API clients.
+- Temporary root aliases are acceptable only inside this isolated project.
+
+Closed-module plan:
+- 13C should close the portable import paths for the copied Word Builder Farm
+  package before route wiring.
+- Create/copy Skills-owned shared UI dependencies into the portable module or
+  document approved `src/core/ui` ownership.
+- Repoint runtime and asset imports to module-local package paths.
+- Keep platform dependencies behind clear adapter boundaries.
+- Keep `/gaming/word-builder-farm` unchanged until the portable copy is
+  verified.
+- Add `/skills/word-builder-farm` only after the import surface is closed or
+  explicitly accepted.
+
+Risks/blockers:
+- Current task bank is too small for final replay value.
+- Current UI does not yet use the rich Word Builder Farm asset direction.
+- Shared keyboard components currently live under other game folders.
+- Prompt and current task/UI strings contain visible encoding artifacts that
+  should be cleaned in a future learner-facing polish checkpoint.
+- Portable package is not import-closed yet.
+
+Validation:
+- `cmd /c npm run lint` passed non-interactively with existing warnings.
+- `cmd /c npm run build` passed.
+- `cmd /c npx tsc --noEmit --pretty false` passed.
+- Build output includes `/gaming/word-builder-farm`; no
+  `/skills/word-builder-farm` route was added.
+
+Recommended next implementation checkpoint:
+- Implementation Checkpoint 13C - Word Builder Farm portable import-path closure
+  only. Focus on closing module-owned imports in the portable copy before adding
+  a `/skills/word-builder-farm` route.
+
+Exact resume instruction:
+Resume with Implementation Checkpoint 13C only if explicitly approved. Read `/skills/src/modules/skills/docs/games/word-builder-farm/word-builder-farm-migration-readiness.md`, `/skills/src/modules/skills/docs/skills-development-framework.md`, `/skills/README.md`, `/skills/src/modules/skills/components/games/word-builder-farm/WordBuilderFarmGame.tsx`, `/components/gaming/word-builder-farm/WordBuilderFarmGame.tsx`, `/docs/skills-games/integration/runtime-pilot-index.md`, and this notes file. Close only the portable Word Builder Farm import surface unless the next packet says otherwise; do not add `/skills/word-builder-farm`, change `/gaming/word-builder-farm`, redesign UI, expand content, add audio behavior, create API routes, Supabase migrations, dashboards, assignment behavior, route migration, shared runtime changes, or SessionTracker mounting unless explicitly approved.
+
+## Implementation Checkpoint 13C - Word Builder Farm Closed-Module Import Surface
+
+Status: Complete.
+
+Scope guard:
+- Word Builder Farm portable package import-path closure only.
+- Live `/gaming/word-builder-farm` route preserved.
+- No `/skills/word-builder-farm` route added.
+- No gameplay mechanics, UI redesign, content expansion, audio behavior, API,
+  Supabase, dashboard, assignment, SessionTracker, or lint-warning changes.
+
+Files changed:
+- `/skills/src/modules/skills/components/games/word-builder-farm/WordBuilderFarmGame.tsx`
+- `/skills/src/modules/skills/components/runtime/SkillsGameRuntimeShell.tsx`
+- `/skills/src/modules/skills/components/runtime/SkillsRuntimeDebugPanel.tsx`
+- `/skills/src/modules/skills/components/shared/GradeSelector.tsx`
+- `/skills/src/modules/skills/components/shared/GameControlRow.tsx`
+- `/skills/src/modules/skills/components/shared/GameTopBar.tsx`
+- `/skills/src/modules/skills/components/keyboard/keymap.ts`
+- `/skills/src/modules/skills/components/keyboard/VisualKeyboard.tsx`
+- `/skills/src/modules/skills/components/keyboard/HandPlacementGuide.tsx`
+- `/skills/src/modules/skills/components/keyboard/KeyboardCoachDock.tsx`
+- `/skills/src/modules/skills/lib/adapters/progressAdapter.ts`
+- `/skills/src/modules/skills/lib/adapters/soundAdapter.ts`
+- `/skills/src/modules/skills/docs/games/word-builder-farm/word-builder-farm-migration-readiness.md`
+- `/skills/README.md`
+- `/docs/skills-games/integration/runtime-pilot-index.md`
+- `/docs/skills-games/integration/skills-games-integration-plan-notes.md`
+
+Imports rewritten:
+- Portable Word Builder Farm now imports `GradeSelector`, `GameControlRow`, and
+  `GameTopBar` from module-owned shared components.
+- Portable Word Builder Farm now imports `VisualKeyboard`, `HandPlacementGuide`,
+  and `KeyboardCoachDock` from module-owned keyboard components.
+- Portable Word Builder Farm now imports runtime shell/debug components from the
+  portable runtime component folder.
+- Portable Word Builder Farm now imports runtime helper/types from the portable
+  runtime library.
+- Portable Word Builder Farm now imports progress and sound through module
+  adapters.
+- Portable runtime shell/debug panel now imports portable runtime library files
+  instead of root `@/lib/skills/runtime/*`.
+
+Shared components copied/created:
+- `GradeSelector`
+- `GameControlRow`
+- `GameTopBar`
+- `VisualKeyboard`
+- `HandPlacementGuide`
+- `KeyboardCoachDock`
+- keyboard `keymap`
+
+Adapters created:
+- `progressAdapter.ts` temporarily re-exports the isolated project's local
+  progress helper.
+- `soundAdapter.ts` temporarily re-exports the isolated project's local sound
+  helper.
+- In the main project, these adapter internals should point to `src/core/*`
+  services.
+
+Remaining intentional external dependencies:
+- `progressAdapter.ts` still imports `@/lib/gaming/progress`.
+- `soundAdapter.ts` still imports `@/lib/gaming/soundEffects`.
+- Portable `SkillsGameRuntimeShell.tsx` still imports Healthy Play from
+  `@/components/healthy-play/*`.
+- These are documented as temporary isolated-project dependencies and future
+  platform adapter boundaries.
+
+Validation:
+- `cmd /c npm run lint` passed non-interactively with existing warnings.
+- `cmd /c npm run build` passed.
+- `cmd /c npx tsc --noEmit --pretty false` passed.
+- Build output confirmed `/gaming/word-builder-farm` compiles and remains
+  present.
+- Interactive Playwright smoke was attempted, but the sandbox rejected the
+  background dev-server launch used for local route smoke in this checkpoint.
+  Manual QA should verify auto-complete and manual end in browser before
+  approving 13D.
+- Confirmed `/app/skills/word-builder-farm` was not created.
+
+Recommended next implementation checkpoint:
+- Implementation Checkpoint 13D - add `/skills/word-builder-farm` as a thin
+  route wrapper importing the closed portable Word Builder Farm copy, while
+  preserving `/gaming/word-builder-farm` as the compatibility route.
+
+Exact resume instruction:
+Resume with Implementation Checkpoint 13D only if explicitly approved. Read `/skills/src/modules/skills/docs/games/word-builder-farm/word-builder-farm-migration-readiness.md`, `/skills/src/modules/skills/components/games/word-builder-farm/WordBuilderFarmGame.tsx`, `/skills/src/modules/skills/docs/skills-development-framework.md`, `/skills/README.md`, `/docs/skills-games/integration/runtime-pilot-index.md`, and this notes file. Add only the `/skills/word-builder-farm` thin route wrapper if approved; preserve `/gaming/word-builder-farm`; do not redesign UI, expand content, add audio behavior, create API routes, Supabase migrations, dashboards, assignment behavior, route migration beyond the scoped wrapper, shared runtime behavior changes, or SessionTracker mounting unless explicitly approved.
+
+## Implementation Checkpoint 13D - Word Builder Farm Portable Runtime + Gameplay Completion Parity
+
+Status: Complete.
+
+Scope guard:
+- Word Builder Farm only.
+- Portable/runtime/gameplay completion parity only.
+- Live `/gaming/word-builder-farm` route preserved.
+- No `/skills/word-builder-farm` route added.
+- No broad UI redesign, content expansion, audio behavior, API, Supabase,
+  dashboard, assignment, SessionTracker, or lint-warning changes.
+
+Files changed:
+- `/components/gaming/word-builder-farm/WordBuilderFarmGame.tsx`
+- `/skills/src/modules/skills/components/games/word-builder-farm/WordBuilderFarmGame.tsx`
+- `/skills/src/modules/skills/docs/games/word-builder-farm/word-builder-farm-migration-readiness.md`
+- `/docs/skills-games/integration/runtime-pilot-index.md`
+- `/docs/skills-games/integration/skills-games-integration-plan-notes.md`
+
+Natural completion behavior:
+- Added `TARGET_TASK_COUNT = 5`.
+- A round now auto-completes after 5 completed tasks/words.
+- Auto-completion calls the same guarded completion path as manual End Round.
+- A completion ref prevents duplicate completion calls and duplicate runtime
+  previews.
+
+Manual End Round behavior:
+- Manual End Round remains available as an early-exit path before the target is
+  reached.
+- Manual End Round uses `completionType: "manual_end"`.
+
+Completion metadata:
+- Runtime metadata now includes:
+  - `completionType`
+  - `taskType`
+  - `wordsCompleted`
+  - `targetTaskCount`
+  - `correctAnswers`
+  - `attempts`
+  - `mistakeCount`
+  - `bestStreak`
+  - `gradeLevel`
+  - `difficulty`
+
+Runtime parity:
+- Auto-complete and manual end both create preview metadata, normalized round
+  result, payload preview, console `[skills-runtime-preview]`, and development
+  debug panel output.
+- `previewOnly` remains true.
+- `moduleId/gameKey` remain `word_builder_farm`.
+- `sessionId`, `roundId`, and idempotency key remain runtime-generated.
+
+Text/encoding cleanup:
+- Replaced visible farm-progress mojibake with `Farm progress: X/5 words grown`.
+- Replaced visible retry message mojibake with `Try again - you are getting
+  closer.`
+- Broader prompt/docs encoding cleanup remains deferred to a future polish pass.
+
+Validation:
+- `cmd /c npm run lint` passed non-interactively with existing warnings.
+- `cmd /c npm run build` passed.
+- `cmd /c npx tsc --noEmit --pretty false` passed.
+- Focused smoke confirmed `/gaming/word-builder-farm` loads.
+- Confirmed `/app/skills/word-builder-farm` was not created.
+
+Recommended next implementation checkpoint:
+- Implementation Checkpoint 13E - add `/skills/word-builder-farm` as a thin
+  route wrapper importing the portable Word Builder Farm copy, while preserving
+  `/gaming/word-builder-farm` as compatibility route.
+
+Exact resume instruction:
+Resume with Implementation Checkpoint 13E only if explicitly approved. Read `/skills/src/modules/skills/docs/games/word-builder-farm/word-builder-farm-migration-readiness.md`, `/skills/src/modules/skills/components/games/word-builder-farm/WordBuilderFarmGame.tsx`, `/components/gaming/word-builder-farm/WordBuilderFarmGame.tsx`, `/skills/src/modules/skills/docs/skills-development-framework.md`, `/skills/README.md`, `/docs/skills-games/integration/runtime-pilot-index.md`, and this notes file. Add only the `/skills/word-builder-farm` thin route wrapper if approved; preserve `/gaming/word-builder-farm`; do not redesign UI, expand content, add audio behavior, create API routes, Supabase migrations, dashboards, assignment behavior, broad route migration, shared runtime behavior changes, or SessionTracker mounting unless explicitly approved.
+
+## Implementation Checkpoint 13E - Word Builder Farm /skills Route Wrapper
+
+Status: Complete.
+
+Scope guard:
+- Word Builder Farm only.
+- Route wrapper only.
+- `/gaming/word-builder-farm` preserved as compatibility route.
+- No UI redesign, content expansion, audio behavior, API, Supabase, dashboard,
+  assignment, SessionTracker, or lint-warning changes.
+
+Files changed:
+- `/app/skills/word-builder-farm/page.tsx`
+- `/lib/skills/runtime/skillsGameRegistry.ts`
+- `/skills/src/modules/skills/lib/runtime/skillsGameRegistry.ts`
+- `/skills/src/modules/skills/docs/games/word-builder-farm/word-builder-farm-migration-readiness.md`
+- `/skills/README.md`
+- `/docs/skills-games/integration/runtime-pilot-index.md`
+- `/docs/skills-games/integration/skills-games-integration-plan-notes.md`
+
+Route wrapper:
+- Added `/app/skills/word-builder-farm/page.tsx`.
+- The route imports from
+  `@/skills/src/modules/skills/components/games/word-builder-farm/WordBuilderFarmGame`.
+- The route file contains no gameplay logic.
+
+Compatibility route:
+- `/app/gaming/word-builder-farm/page.tsx` was not removed, redirected, or
+  modified.
+
+Registry/routing metadata:
+- Updated root and portable Skills registries so Word Builder Farm primary route
+  is `/skills/word-builder-farm`.
+- Updated component folder to
+  `skills/src/modules/skills/components/games/word-builder-farm`.
+- Preserved `/gaming/word-builder-farm` aliases for compatibility.
+- Added notes that `/gaming/word-builder-farm` remains a temporary compatibility
+  route.
+
+Runtime parity expectations:
+- Both routes use `gameKey/moduleId: word_builder_farm`.
+- `/skills/word-builder-farm` uses the portable Word Builder Farm copy.
+- `/gaming/word-builder-farm` uses the existing live compatibility copy.
+- Both copies retain auto-complete after 5 tasks, manual early End Round,
+  summary, local preview, and `completionType` metadata.
+
+Validation:
+- `cmd /c npm run lint` passed non-interactively with existing warnings.
+- `cmd /c npm run build` passed.
+- `cmd /c npx tsc --noEmit --pretty false` passed.
+- Build output includes `/skills/word-builder-farm` and
+  `/gaming/word-builder-farm`.
+- Route smoke confirmed `/skills/word-builder-farm` and
+  `/gaming/word-builder-farm` both return the Word Builder Farm page.
+- Interactive Playwright smoke for `/skills/word-builder-farm` was attempted,
+  but the sandbox rejected the inline browser automation command after the
+  route smoke passed. Manual QA should verify Start/correct/incorrect,
+  auto-complete, manual End Round, runtime preview, and network safety before
+  approving 13E.
+
+Recommended next implementation checkpoint:
+- Implementation Checkpoint 13F - Word Builder Farm focused QA/status pass for
+  both routes, then choose either content/task cleanup or asset/mobile/audio
+  polish as the next scoped packet.
+
+Exact resume instruction:
+Resume with Implementation Checkpoint 13F only if explicitly approved. Read `/skills/src/modules/skills/docs/games/word-builder-farm/word-builder-farm-migration-readiness.md`, `/app/skills/word-builder-farm/page.tsx`, `/skills/src/modules/skills/components/games/word-builder-farm/WordBuilderFarmGame.tsx`, `/components/gaming/word-builder-farm/WordBuilderFarmGame.tsx`, `/skills/src/modules/skills/docs/skills-development-framework.md`, `/skills/README.md`, `/docs/skills-games/integration/runtime-pilot-index.md`, and this notes file. Focus on QA/status only unless otherwise scoped; preserve `/skills/word-builder-farm` and `/gaming/word-builder-farm`; do not redesign UI, expand content, add audio behavior, create API routes, Supabase migrations, dashboards, assignment behavior, broad route migration, shared runtime behavior changes, or SessionTracker mounting unless explicitly approved.
+
+## Implementation Checkpoint 13F - Word Builder Farm Two-Route QA + Status Pass
+
+Status: Complete.
+
+Scope guard:
+- Word Builder Farm only.
+- QA/status/documentation only.
+- No UI redesign, content expansion, audio behavior, gameplay behavior, runtime
+  behavior, API, Supabase, dashboard, assignment, SessionTracker, or lint-warning
+  changes.
+
+Files changed:
+- `/skills/src/modules/skills/docs/games/word-builder-farm/word-builder-farm-migration-readiness.md`
+- `/skills/README.md`
+- `/docs/skills-games/integration/runtime-pilot-index.md`
+- `/docs/skills-games/integration/skills-games-integration-plan-notes.md`
+
+Two-route status:
+- `/skills/word-builder-farm` is the primary Skills route.
+- `/skills/word-builder-farm` imports from the portable package at
+  `/skills/src/modules/skills/components/games/word-builder-farm`.
+- `/gaming/word-builder-farm` remains the original compatibility route.
+- Registry metadata treats `/skills/word-builder-farm` as primary and keeps
+  `/gaming/word-builder-farm` aliases for compatibility.
+
+User QA status for `/skills/word-builder-farm`:
+- route loads
+- Start Round works
+- correct answer path works
+- incorrect answer path works
+- auto-complete after 5 completed tasks works
+- manual End Round works
+- Pause/Resume works
+- summary appears
+- development runtime preview appears after auto-complete and manual End Round
+- network shows no `/api/skills`, Supabase, or `/rest/v1` traffic
+
+Compatibility status for `/gaming/word-builder-farm`:
+- route still loads
+- compatibility route remains available
+- user QA from 13D confirmed gameplay/runtime behavior before 13E route wrapper
+  work
+
+Keyboard helper/UI difference:
+- Known temporary difference: `/skills/word-builder-farm` uses module-owned
+  shared controls and keyboard helpers from the portable package.
+- `/gaming/word-builder-farm` uses the older original compatibility route and
+  root helper components.
+- Keyboard Coach / Keyboard Guide presentation may differ between the two
+  routes.
+- This is acceptable temporarily if behavior is correct.
+- Do not force the routes to look identical in a QA/status checkpoint.
+- A later visual/mobile/accessibility checkpoint should standardize the final
+  `/skills` experience.
+
+Developer-preview status:
+- Runtime debug panel remains development-only.
+- Runtime debug panel appears after completion.
+- Runtime debug panel is not intended for production learner UI.
+- Final release sweep should confirm the debug panel is hidden in production.
+
+Validation:
+- `cmd /c npm run lint` passed non-interactively with existing warnings.
+- `cmd /c npm run build` passed.
+- `cmd /c npx tsc --noEmit --pretty false` passed.
+- Build output includes both `/skills/word-builder-farm` and
+  `/gaming/word-builder-farm`.
+
+Recommended next implementation checkpoint:
+- Implementation Checkpoint 13G - Word Builder Farm asset-driven visual,
+  mobile, accessibility, and Piano-chill background music polish, unless content
+  depth is prioritized first. If content depth is prioritized, use 13G for
+  content/task-bank cleanup and reserve visual/audio polish for 13H.
+
+Exact resume instruction:
+Resume with Implementation Checkpoint 13G only if explicitly approved. Read `/skills/src/modules/skills/docs/games/word-builder-farm/word-builder-farm-migration-readiness.md`, `/app/skills/word-builder-farm/page.tsx`, `/skills/src/modules/skills/components/games/word-builder-farm/WordBuilderFarmGame.tsx`, `/components/gaming/word-builder-farm/WordBuilderFarmGame.tsx`, `/skills/src/modules/skills/assets/word-builder-farm/asset-manifest.md`, `/skills/src/modules/skills/assets/word-builder-farm/reference/README.md`, `/skills/src/modules/skills/assets/word-builder-farm/animation-notes.md`, `/skills/src/modules/skills/assets/word-builder-farm/sound-notes.md`, `/skills/src/modules/skills/docs/skills-development-framework.md`, `/skills/README.md`, `/docs/skills-games/integration/runtime-pilot-index.md`, and this notes file. Preserve `/skills/word-builder-farm` and `/gaming/word-builder-farm`; do not create API routes, Supabase migrations, dashboards, assignment behavior, broad route migration, shared runtime behavior changes, or SessionTracker mounting unless explicitly approved.
+
+## Implementation Checkpoint 13G - Word Builder Farm Asset-Driven Visual, Mobile, Accessibility, And Background Music Polish
+
+Status: Complete.
+
+Scope guard:
+- Word Builder Farm only.
+- Focused on the portable `/skills/word-builder-farm` route.
+- `/gaming/word-builder-farm` preserved as compatibility.
+- No task/content expansion, per-event sound effects, API routes, Supabase,
+  dashboards, assignment behavior, SessionTracker, or lint-warning cleanup.
+
+Files changed:
+- `/skills/src/modules/skills/components/games/word-builder-farm/WordBuilderFarmGame.tsx`
+- `/skills/src/modules/skills/components/keyboard/KeyboardCoachDock.tsx`
+- `/skills/src/modules/skills/components/shared/GameControlRow.tsx`
+- `/skills/src/modules/skills/docs/games/word-builder-farm/word-builder-farm-migration-readiness.md`
+- `/skills/README.md`
+- `/docs/skills-games/integration/runtime-pilot-index.md`
+- `/docs/skills-games/integration/skills-games-integration-plan-notes.md`
+
+Assets inspected:
+- `/skills/src/modules/skills/assets/word-builder-farm/asset-manifest.md`
+- `/skills/src/modules/skills/assets/word-builder-farm/reference/README.md`
+- `/skills/src/modules/skills/assets/word-builder-farm/animation-notes.md`
+- `/skills/src/modules/skills/assets/word-builder-farm/sound-notes.md`
+- `/skills/src/modules/skills/assets/word-builder-farm/background.png`
+- Word Builder Farm sprite/UI state sheets were reviewed as available assets,
+  but not sliced because no safe atlas metadata is present.
+
+Assets used:
+- `/skills/src/modules/skills/assets/word-builder-farm/background.png`
+- `/skills/src/modules/skills/assets/audio/Piano-chill.mp3`
+
+Visual/mobile/accessibility changes:
+- Added an asset-backed farm scene background with a readable overlay.
+- Reworked the `/skills` task card into a cleaner farm/typing garden layout.
+- Added a visible 5-word progress garden plus progress bar.
+- Improved letter-slot sizing/wrapping for touch and narrow screens.
+- Wrapped controls in a cleaner panel with stronger focus rings.
+- Changed the module-owned Keyboard Coach from a fixed overlay to an in-flow
+  panel so it does not block the core task area on small screens.
+- Kept reduced-motion compatibility by avoiding required motion and limiting
+  progress transitions when reduced motion is active.
+- Added/kept accessible labels and live status text for the answer/progress
+  area.
+
+Background music behavior:
+- Uses only the provided `Piano-chill.mp3`.
+- Does not autoplay.
+- Starts after Start/user interaction when sound is enabled.
+- Loops gently during active gameplay at low volume.
+- Mute pauses music.
+- Unmute resumes/allows music during active gameplay.
+- Pause pauses music.
+- Resume resumes music if sound is enabled.
+- End Round, auto-complete, page exit, and unmount stop/reset music.
+- No per-event sound effects were added.
+
+Runtime/gameplay preservation:
+- Start Round, correct answer, incorrect answer, 5-task auto-complete, manual
+  End Round, Pause/Resume, summary, development-only runtime preview,
+  `previewOnly: true`, `word_builder_farm`, and `completionType` metadata are
+  preserved.
+- `/skills/word-builder-farm` remains the primary Skills route.
+- `/gaming/word-builder-farm` remains the compatibility route and was not
+  removed or redirected.
+
+Validation:
+- `cmd /c npm run lint` passed non-interactively with existing warnings.
+- `cmd /c npm run build` passed.
+- `cmd /c npx tsc --noEmit --pretty false` passed.
+- Build output includes both `/skills/word-builder-farm` and
+  `/gaming/word-builder-farm`.
+- Automated HTTP route smoke could not be completed in this sandbox because a
+  local server did not become reachable before the smoke timeout, but no server
+  process was left running. Manual route QA should verify the final 13G
+  learner-facing behavior.
+
+Recommended next implementation checkpoint:
+- Implementation Checkpoint 13H - Word Builder Farm polished two-route QA/status
+  pass. Verify `/skills/word-builder-farm` at mobile/tablet/desktop widths,
+  confirm background music lifecycle, confirm no forbidden network traffic, and
+  document remaining content/task-bank cleanup needs.
+
+Exact resume instruction:
+Resume with Implementation Checkpoint 13H only if explicitly approved. Read `/skills/src/modules/skills/docs/games/word-builder-farm/word-builder-farm-migration-readiness.md`, `/app/skills/word-builder-farm/page.tsx`, `/skills/src/modules/skills/components/games/word-builder-farm/WordBuilderFarmGame.tsx`, `/components/gaming/word-builder-farm/WordBuilderFarmGame.tsx`, `/skills/src/modules/skills/assets/word-builder-farm/asset-manifest.md`, `/skills/src/modules/skills/assets/word-builder-farm/reference/README.md`, `/skills/src/modules/skills/assets/word-builder-farm/animation-notes.md`, `/skills/src/modules/skills/assets/word-builder-farm/sound-notes.md`, `/skills/README.md`, `/docs/skills-games/integration/runtime-pilot-index.md`, and this notes file. Focus on QA/status only unless otherwise scoped; preserve `/skills/word-builder-farm` and `/gaming/word-builder-farm`; do not expand content, redesign other games, add per-event sound effects, create API routes, Supabase migrations, dashboards, assignment behavior, route migration, shared runtime behavior changes, or SessionTracker mounting unless explicitly approved.
+
+## Implementation Checkpoint 13H - Word Builder Farm Content Depth + Asset Utilization Pass
+
+Status: Complete.
+
+Scope guard:
+- Word Builder Farm only.
+- Focused on the portable `/skills/word-builder-farm` route.
+- `/gaming/word-builder-farm` preserved as compatibility.
+- No API routes, Supabase, dashboards, assignment behavior, per-event sound
+  effects, SessionTracker, or lint-warning cleanup.
+
+Files changed:
+- `/skills/src/modules/skills/components/games/word-builder-farm/types.ts`
+- `/skills/src/modules/skills/components/games/word-builder-farm/tasks.ts`
+- `/skills/src/modules/skills/components/games/word-builder-farm/WordBuilderFarmGame.tsx`
+- `/skills/src/modules/skills/docs/games/word-builder-farm/word-builder-farm-migration-readiness.md`
+- `/skills/README.md`
+- `/docs/skills-games/integration/runtime-pilot-index.md`
+- `/docs/skills-games/integration/skills-games-integration-plan-notes.md`
+
+Content/task depth:
+- Added stable `task_id` and optional `skill_category` fields to the portable
+  Word Builder Farm task model.
+- Expanded the portable local task bank to 60 total tasks:
+  - Kindergarten: 10 tasks
+  - 1st: 10 tasks
+  - 2nd: 10 tasks
+  - 3rd: 10 tasks
+  - 4th: 10 tasks
+  - 5th: 10 tasks
+- Example additions include K CVC words (`dog`, `sun`, `map`, `hen`, `pig`),
+  1st-grade sight/simple words (`and`, `play`, `jump`, `read`, `little`),
+  2nd-grade spelling/vocabulary (`bright`, `train`, `shell`, `garden`,
+  `sprout`), 3rd-grade academic vocabulary (`compare`, `describe`, `predict`),
+  4th-grade prefix/suffix and school words (`preview`, `rewrite`, `fraction`),
+  and 5th-grade academic/context words (`analyze`, `conclusion`, `strategy`).
+
+Round task variety:
+- Normal gameplay remains unseeded.
+- A 5-task round now avoids repeating a task already used in that round unless
+  the grade pool is exhausted.
+- Runtime preview metadata now includes aggregate-safe task context such as
+  `currentTaskId`, `skillCategory`, `taskPoolCount`, and
+  `uniqueTasksPresented`.
+
+Asset utilization:
+- Reviewed every file under `/skills/src/modules/skills/assets/word-builder-farm`.
+- `background.png` remains directly used in the learner-facing `/skills` route.
+- `Piano-chill.mp3` remains the optional background music asset from the shared
+  audio folder.
+- `sprite-sheet.png` and `sprite-sheet-growth.png` are deferred because the
+  docs describe asset groups but do not provide reliable atlas/slicing
+  coordinates.
+- `ui-state-sheet.png` and `ui-state-sheet-growth.png` are deferred as direct
+  learner-facing images because they are reference/state sheets, not single UI
+  components.
+- `interaction-state-diagram.png` and `interaction-state-diagram-growth.png`
+  remain implementation/state-machine references, not learner-facing assets.
+- The migration-readiness doc now includes a per-asset decision table.
+
+Visual polish:
+- Strengthened the `/skills` farm/growth concept with clearer growth-stage
+  labels and CSS-based plant beds for the 1/5 through 5/5 progression.
+- Kept mobile/touch guardrails from 13G: wrapped controls, readable prompt and
+  input, large letter slots, in-flow Keyboard Coach, and non-audio visual
+  feedback.
+- Preserved reduced-motion safety and avoided fragile sprite slicing.
+
+Behavior preserved:
+- `/skills/word-builder-farm` and `/gaming/word-builder-farm` routes remain.
+- Start Round, correct/incorrect paths, 5-task auto-complete, manual End Round,
+  Pause/Resume, summary, runtime preview, `previewOnly: true`,
+  `word_builder_farm`, `completionType`, and Piano-chill background music
+  behavior are preserved.
+
+Validation:
+- `cmd /c npm run lint` passed non-interactively with existing warnings.
+- `cmd /c npm run build` passed.
+- `cmd /c npx tsc --noEmit --pretty false` passed.
+- Build output includes both `/skills/word-builder-farm` and
+  `/gaming/word-builder-farm`.
+- Automated HTTP route smoke could not be completed in this sandbox because the
+  local Next server did not become reachable before the smoke timeout. No extra
+  server process was left running. User QA should verify `/skills` and
+  `/gaming` route behavior manually before closing 13H.
+
+Recommended next implementation checkpoint:
+- Implementation Checkpoint 13I - Word Builder Farm focused QA/status pass.
+  Verify `/skills/word-builder-farm` at mobile/tablet/desktop widths, confirm
+  round variety across grades, confirm background music lifecycle, confirm
+  runtime preview metadata, and confirm no forbidden network traffic.
+
+Exact resume instruction:
+Resume with Implementation Checkpoint 13I only if explicitly approved. Read `/skills/src/modules/skills/docs/games/word-builder-farm/word-builder-farm-migration-readiness.md`, `/app/skills/word-builder-farm/page.tsx`, `/skills/src/modules/skills/components/games/word-builder-farm/WordBuilderFarmGame.tsx`, `/skills/src/modules/skills/components/games/word-builder-farm/tasks.ts`, `/components/gaming/word-builder-farm/WordBuilderFarmGame.tsx`, `/skills/src/modules/skills/assets/word-builder-farm/asset-manifest.md`, `/skills/README.md`, `/docs/skills-games/integration/runtime-pilot-index.md`, and this notes file. Focus on QA/status only unless otherwise scoped; preserve `/skills/word-builder-farm` and `/gaming/word-builder-farm`; do not expand content further, redesign other games, add per-event sound effects, create API routes, Supabase migrations, dashboards, assignment behavior, route migration, shared runtime behavior changes, or SessionTracker mounting unless explicitly approved.
+
+## Implementation Checkpoint 13I - Word Builder Farm UX Bugfix + Growth Stage Polish + Hydration Fix
+
+Status: Complete.
+
+Scope guard:
+- Word Builder Farm only.
+- Focused on the portable `/skills/word-builder-farm` route.
+- `/gaming/word-builder-farm` preserved as compatibility.
+- No task-bank expansion beyond 13H, per-event sound effects, API routes,
+  Supabase, dashboards, assignment behavior, SessionTracker, or lint-warning
+  cleanup.
+
+Files changed:
+- `/skills/src/modules/skills/components/games/word-builder-farm/tasks.ts`
+- `/skills/src/modules/skills/components/games/word-builder-farm/WordBuilderFarmGame.tsx`
+- `/skills/src/modules/skills/docs/games/word-builder-farm/word-builder-farm-migration-readiness.md`
+- `/skills/README.md`
+- `/docs/skills-games/integration/runtime-pilot-index.md`
+- `/docs/skills-games/integration/skills-games-integration-plan-notes.md`
+
+Hydration fix:
+- Added `getInitialFarmTask(grade)` for deterministic initial rendering.
+- `/skills/word-builder-farm` now initializes with a stable first 2nd-grade
+  task instead of calling random task selection during initial render.
+- Random task selection remains available after Start and when advancing to the
+  next task.
+- Grade changes while ready update the visible task to that grade's stable
+  first task.
+
+Feedback reset:
+- Added explicit feedback state instead of deriving retry text from old
+  attempts/input.
+- Wrong answers show supportive retry feedback.
+- Editing the input clears stale retry feedback.
+- Correct answers and next-task advancement restore the default current-task
+  guidance.
+
+Input focus:
+- Added an input ref and safe client-side focus helper.
+- Input focuses after Start, Resume, and each new task.
+- Incorrect retries refocus the input so the learner can continue typing.
+
+Auto-submit:
+- Exact normalized full answers now auto-submit when the learner types the final
+  correct character.
+- Enter/manual submission behavior remains available.
+- A small in-flight guard prevents duplicate submission or duplicate completion
+  preview.
+
+Growth stage polish:
+- Reworked the growth UI into clearer horizontal/responsive 5-stage beds.
+- Stage labels now use `Seed`, `Sprout`, `Leaf`, `Bud`, and `Bloom`.
+- Current, completed, and ready states are visually distinct.
+- The implementation remains CSS-based and reduced-motion-safe.
+- Growth sprite/UI sheets and interaction diagrams informed the visual
+  direction but remain direct-asset deferred because no safe atlas/slicing
+  metadata exists.
+
+Behavior preserved:
+- `/skills/word-builder-farm` and `/gaming/word-builder-farm` routes remain.
+- Start Round, correct/incorrect paths, 5-task auto-complete, manual End Round,
+  Pause/Resume, summary, runtime preview, `previewOnly: true`,
+  `word_builder_farm`, `completionType`, and Piano-chill background music
+  behavior are preserved.
+
+Validation:
+- `cmd /c npm run lint` passed non-interactively with existing warnings.
+- `cmd /c npm run build` passed.
+- `cmd /c npx tsc --noEmit --pretty false` passed.
+- Build output includes both `/skills/word-builder-farm` and
+  `/gaming/word-builder-farm`.
+- Automated HTTP route smoke could not be completed in this sandbox because the
+  local Next server did not become reachable before the smoke timeout. No extra
+  server process was left running. Manual QA should verify the 13I UX fixes in
+  the browser before closing the checkpoint.
+
+Recommended next implementation checkpoint:
+- Implementation Checkpoint 13J - Word Builder Farm final two-route QA/status
+  pass. Verify no hydration mismatch, input focus/autosubmit behavior, retry
+  feedback reset, growth layout at mobile/tablet/desktop widths, music
+  lifecycle, runtime preview metadata, and no forbidden network traffic.
+
+Exact resume instruction:
+Resume with Implementation Checkpoint 13J only if explicitly approved. Read `/skills/src/modules/skills/docs/games/word-builder-farm/word-builder-farm-migration-readiness.md`, `/app/skills/word-builder-farm/page.tsx`, `/skills/src/modules/skills/components/games/word-builder-farm/WordBuilderFarmGame.tsx`, `/skills/src/modules/skills/components/games/word-builder-farm/tasks.ts`, `/components/gaming/word-builder-farm/WordBuilderFarmGame.tsx`, `/skills/README.md`, `/docs/skills-games/integration/runtime-pilot-index.md`, and this notes file. Focus on QA/status only unless otherwise scoped; preserve `/skills/word-builder-farm` and `/gaming/word-builder-farm`; do not expand content, redesign other games, add per-event sound effects, create API routes, Supabase migrations, dashboards, assignment behavior, route migration, shared runtime behavior changes, or SessionTracker mounting unless explicitly approved.
+
+## Implementation Checkpoint 13J - Word Builder Farm Extracted Growth Asset Alignment + UI Fix Pass
+
+Status: Complete.
+
+Scope guard:
+- Word Builder Farm only.
+- Focused on the portable `/skills/word-builder-farm` route.
+- `/gaming/word-builder-farm` preserved as compatibility.
+- No task-bank expansion, per-event sound effects, API routes, Supabase,
+  dashboards, assignment behavior, SessionTracker, or lint-warning cleanup.
+
+Files changed:
+- `/skills/src/modules/skills/components/games/word-builder-farm/WordBuilderFarmGame.tsx`
+- `/skills/src/modules/skills/assets/word-builder-farm/seed.png`
+- `/skills/src/modules/skills/assets/word-builder-farm/sprout.png`
+- `/skills/src/modules/skills/assets/word-builder-farm/leaf.png`
+- `/skills/src/modules/skills/assets/word-builder-farm/bud.png`
+- `/skills/src/modules/skills/assets/word-builder-farm/bloom.png`
+- `/skills/src/modules/skills/assets/word-builder-farm/farm-bed.png`
+- `/skills/src/modules/skills/docs/games/word-builder-farm/word-builder-farm-migration-readiness.md`
+- `/skills/README.md`
+- `/docs/skills-games/integration/runtime-pilot-index.md`
+- `/docs/skills-games/integration/skills-games-integration-plan-notes.md`
+
+Extracted growth assets:
+- Found root assets in `/assets/skills/word-builder-farm`:
+  `seed.png`, `sprout.png`, `leaf.png`, `bud.png`, `bloom.png`, and
+  `farm-bed.png`.
+- Copied those six files into
+  `/skills/src/modules/skills/assets/word-builder-farm` so the portable
+  `/skills` route can import module-owned assets.
+- Did not use sprite-sheet cropping, background-position slicing, or invented
+  asset paths.
+
+Growth tracker:
+- Replaced the CSS-only growth boxes with one compact horizontal/responsive
+  tracker using the extracted images.
+- Future/empty stages use `farm-bed.png`.
+- Current and completed stages use the matching growth image:
+  `seed.png`, `sprout.png`, `leaf.png`, `bud.png`, or `bloom.png`.
+- Removed the lower duplicate `Farm stage` growth area so the page has one
+  primary growth/progress tracker.
+- Kept the tracker responsive so it stays compact on mobile and does not push
+  the task input too far down.
+
+Music loop reliability:
+- Reasserted `music.loop = true` before playback.
+- Added defensive `ended` handling that restarts the music if it unexpectedly
+  ends while the round is running and sound is enabled.
+- Preserved no-autoplay behavior, Start/user-interaction playback,
+  Mute/Unmute, Pause/Resume, End Round, auto-complete, page exit, and unmount
+  cleanup.
+- No per-event sound effects were added.
+
+Behavior preserved:
+- `/skills/word-builder-farm` and `/gaming/word-builder-farm` routes remain.
+- No hydration mismatch behavior was reintroduced.
+- Start focus, Resume focus, new-task focus, exact-answer auto-submit,
+  incorrect-answer retry feedback, 5-task auto-complete, manual End Round,
+  Pause/Resume, summary, runtime preview, `previewOnly: true`,
+  `word_builder_farm`, and `completionType` metadata are preserved.
+
+Validation:
+- `cmd /c npm run lint` passed non-interactively with existing warnings.
+- `cmd /c npm run build` passed.
+- `cmd /c npx tsc --noEmit --pretty false` passed.
+- Build output includes both `/skills/word-builder-farm` and
+  `/gaming/word-builder-farm`.
+
+Route smoke:
+- Local HTTP smoke returned `200` for `/skills/word-builder-farm`.
+- Local HTTP smoke returned `200` for `/gaming/word-builder-farm`.
+- The temporary dev server was stopped after the smoke attempt.
+- Manual browser QA should still verify the final learner-facing visual feel,
+  music loop behavior over a longer round, and no forbidden network traffic in
+  DevTools before product-polish closure.
+
+Recommended next implementation checkpoint:
+- Implementation Checkpoint 13K - Word Builder Farm final two-route QA/status
+  pass. Verify the single extracted-asset growth tracker, no duplicate progress
+  UI, mobile/tablet/desktop layout, longer background-music loop behavior,
+  retry feedback reset, runtime preview metadata, and no forbidden network
+  traffic.
+
+Exact resume instruction:
+Resume with Implementation Checkpoint 13K only if explicitly approved. Read `/skills/src/modules/skills/docs/games/word-builder-farm/word-builder-farm-migration-readiness.md`, `/app/skills/word-builder-farm/page.tsx`, `/skills/src/modules/skills/components/games/word-builder-farm/WordBuilderFarmGame.tsx`, `/skills/src/modules/skills/components/games/word-builder-farm/tasks.ts`, `/skills/src/modules/skills/assets/word-builder-farm`, `/components/gaming/word-builder-farm/WordBuilderFarmGame.tsx`, `/skills/README.md`, `/docs/skills-games/integration/runtime-pilot-index.md`, and this notes file. Focus on QA/status only unless otherwise scoped; preserve `/skills/word-builder-farm` and `/gaming/word-builder-farm`; do not expand content, redesign other games, add per-event sound effects, create API routes, Supabase migrations, dashboards, assignment behavior, route migration, shared runtime behavior changes, or SessionTracker mounting unless explicitly approved.
+
+## Implementation Checkpoint 13J.1 - Word Builder Farm Growth Tracker Layout Correction
+
+Status: Complete.
+
+Scope guard:
+- Word Builder Farm only.
+- Focused on the portable `/skills/word-builder-farm` route.
+- `/gaming/word-builder-farm` preserved as compatibility.
+- No content expansion, new assets, per-event sound effects, API routes,
+  Supabase, dashboards, assignment behavior, SessionTracker, or lint-warning
+  cleanup.
+
+Files changed:
+- `/skills/src/modules/skills/components/games/word-builder-farm/WordBuilderFarmGame.tsx`
+- `/skills/src/modules/skills/docs/games/word-builder-farm/word-builder-farm-migration-readiness.md`
+- `/docs/skills-games/integration/runtime-pilot-index.md`
+- `/docs/skills-games/integration/skills-games-integration-plan-notes.md`
+
+Layout correction:
+- Moved the extracted-asset growth tracker out of the dominant top header and
+  into the gameplay panel below the letter slots, near the prompt/input and
+  Round Goals flow.
+- Kept one primary tracker only; the duplicate lower Farm Stage system remains
+  removed.
+- Replaced full-width image behavior with explicit compact flex wrapping and
+  constrained image heights.
+- Desktop/tablet layouts can show Seed, Sprout, Leaf, Bud, and Bloom side by
+  side.
+- Narrow mobile widths can wrap compactly without horizontal overflow or huge
+  full-width farm-bed rows.
+- Extracted assets are still used directly:
+  `seed.png`, `sprout.png`, `leaf.png`, `bud.png`, `bloom.png`, and
+  `farm-bed.png`.
+
+Behavior preserved:
+- `/skills/word-builder-farm` and `/gaming/word-builder-farm` routes remain.
+- Start focus, Resume focus, new-task focus, exact-answer auto-submit,
+  incorrect-answer retry feedback, 5-task auto-complete, manual End Round,
+  Pause/Resume, summary, runtime preview, `previewOnly: true`,
+  `word_builder_farm`, `completionType` metadata, and Piano-chill background
+  music behavior are preserved.
+
+Validation:
+- `cmd /c npm run lint` passed non-interactively with existing warnings.
+- `cmd /c npm run build` passed.
+- `cmd /c npx tsc --noEmit --pretty false` passed.
+- Build output includes both `/skills/word-builder-farm` and
+  `/gaming/word-builder-farm`.
+
+Route smoke:
+- Local HTTP smoke returned `200` for `/skills/word-builder-farm`.
+- Local HTTP smoke returned `200` for `/gaming/word-builder-farm`.
+- The temporary dev server was stopped after the smoke attempt.
+- Manual browser QA should verify the visual layout at desktop/tablet/mobile
+  widths before final product-polish closure.
+
+Recommended next implementation checkpoint:
+- Implementation Checkpoint 13K - Word Builder Farm final two-route QA/status
+  pass. Verify the tracker is visually horizontal on desktop/tablet, wraps
+  compactly on mobile, does not dominate the prompt/input area, preserves music
+  behavior, and emits the expected runtime preview with no forbidden network
+  traffic.
+
+Exact resume instruction:
+Resume with Implementation Checkpoint 13K only if explicitly approved. Read `/skills/src/modules/skills/docs/games/word-builder-farm/word-builder-farm-migration-readiness.md`, `/app/skills/word-builder-farm/page.tsx`, `/skills/src/modules/skills/components/games/word-builder-farm/WordBuilderFarmGame.tsx`, `/skills/src/modules/skills/components/games/word-builder-farm/tasks.ts`, `/skills/src/modules/skills/assets/word-builder-farm`, `/components/gaming/word-builder-farm/WordBuilderFarmGame.tsx`, `/docs/skills-games/integration/runtime-pilot-index.md`, and this notes file. Focus on QA/status only unless otherwise scoped; preserve `/skills/word-builder-farm` and `/gaming/word-builder-farm`; do not expand content, redesign other games, add per-event sound effects, create API routes, Supabase migrations, dashboards, assignment behavior, route migration, shared runtime behavior changes, or SessionTracker mounting unless explicitly approved.
+
+## Implementation Checkpoint 13K - Word Builder Farm Final Two-Route QA + Closure Status
+
+Status: Complete.
+
+Scope guard:
+- Word Builder Farm final QA/status only.
+- No feature expansion, UI redesign, task-bank expansion, route changes, new
+  gameplay mechanics, per-event sound effects, API routes, Supabase, dashboards,
+  assignment behavior, SessionTracker, or lint-warning cleanup.
+
+Files changed:
+- `/skills/src/modules/skills/docs/games/word-builder-farm/word-builder-farm-migration-readiness.md`
+- `/skills/README.md`
+- `/docs/skills-games/integration/runtime-pilot-index.md`
+- `/docs/skills-games/integration/skills-games-integration-plan-notes.md`
+- `/skills/src/modules/skills/docs/skills-development-framework.md`
+
+Final `/skills/word-builder-farm` QA status:
+- Primary portable Skills route.
+- Route loads and uses the module-owned Word Builder Farm copy.
+- User QA confirmed no hydration mismatch, Start input focus, exact-answer
+  auto-submit, wrong-letter slot highlighting, five-task auto-complete, manual
+  End Round, Pause/Resume, background music behavior, runtime preview, and no
+  forbidden `/api/skills`, Supabase, or `/rest/v1` traffic.
+- Runtime preview remains local-only and development-only after completion with
+  `previewOnly: true`, `moduleId/gameKey = word_builder_farm`, and
+  `completionType` metadata.
+
+Final `/gaming/word-builder-farm` compatibility status:
+- Route still loads.
+- No redirect or removal was added.
+- Visual/helper differences from `/skills` remain acceptable because `/skills`
+  is the primary portable route and `/gaming` is compatibility.
+
+Wrong-letter slot and accuracy behavior:
+- Wrong typed letters highlight only the affected slot.
+- Fixing the typed letter clears the red state.
+- Temporary wrong typing does not count as an attempt.
+- Accuracy is based on submitted attempts for v1.
+- Correct auto-submit counts as a submitted correct attempt.
+- Wrong answers submitted by Enter count as incorrect attempts.
+
+Responsive/content/asset status:
+- Desktop is usable at 100%, with the farm background visible around the
+  narrower central play area.
+- Mobile around 360/375px remains usable with no horizontal overflow and the
+  Keyboard Guide hidden by default on round start.
+- K-5 task coverage remains 60 total tasks, 10 per grade.
+- Five-task rounds avoid immediate repeats unless a grade pool is exhausted.
+- Used assets remain `background.png`, `banner.png`, `empty.png`, `seed.png`,
+  `sprout.png`, `leaf.png`, `bud.png`, `bloom.png`, and `Piano-chill.mp3`.
+- `addl_assets` remains copied/preserved.
+- Larger sprite/UI sheets remain reference/deferred until extracted assets or
+  atlas coordinates are available.
+- If `favicon.ico` 404 appears during local smoke, it is a global static asset
+  polish item and does not block Word Builder Farm closure.
+
+Validation:
+- `cmd /c npm run lint` passed with existing warnings.
+- `cmd /c npm run build` passed.
+- `cmd /c npx tsc --noEmit --pretty false` passed.
+
+Closure decision:
+- Word Builder Farm is approved/closed as the second completed Skills game build
+  after Memory Match.
+- No API/Supabase/dashboard/assignment behavior was added.
+
+Recommended next implementation checkpoint:
+- Implementation Checkpoint 13Z - Memory Match closed-module import finalization
+  and first-two-build closure audit.
+
+Exact resume instruction:
+Resume with Implementation Checkpoint 13Z only if explicitly approved. Read `/skills/src/modules/skills/docs/skills-development-framework.md`, `/skills/README.md`, `/skills/src/modules/skills/docs/games/word-builder-farm/word-builder-farm-migration-readiness.md`, `/skills/src/modules/skills/components/games/memory-match`, `/skills/src/modules/skills/components/games/word-builder-farm`, `/app/skills/memory-match/page.tsx`, `/app/skills/word-builder-farm/page.tsx`, `/app/gaming/memory-match/page.tsx`, `/app/gaming/word-builder-farm/page.tsx`, `/docs/skills-games/integration/runtime-pilot-index.md`, and this notes file. Focus on Memory Match closed-module import finalization and first-two-build closure audit only unless otherwise scoped; preserve `/skills/memory-match`, `/skills/word-builder-farm`, `/gaming/memory-match`, and `/gaming/word-builder-farm`; do not expand content, redesign UI, add routes, add per-event sound effects, create API routes, Supabase migrations, dashboards, assignment behavior, shared runtime behavior changes, scoring behavior changes, or SessionTracker mounting unless explicitly approved.
+
+## Implementation Checkpoint 13K.1 - Word Builder Farm Transfer-Readiness Import Audit
+
+Status: Complete.
+
+Scope guard:
+- Audit first, with one tiny portability-only type declaration addition.
+- Word Builder Farm and required portable Skills dependencies only.
+- No UI redesign, gameplay changes, content expansion, routes, API routes,
+  Supabase, dashboards, assignment behavior, per-event sounds, SessionTracker,
+  or lint-warning cleanup.
+
+Files changed:
+- `/skills/src/modules/skills/types/audio-assets.d.ts`
+- `/skills/src/modules/skills/docs/games/word-builder-farm/word-builder-farm-migration-readiness.md`
+- `/skills/README.md`
+- `/docs/skills-games/integration/runtime-pilot-index.md`
+- `/docs/skills-games/integration/skills-games-integration-plan-notes.md`
+
+Root alias import findings:
+- Word Builder Farm direct game imports are module-local or framework imports:
+  React, Next `Image`, Next `Link`, module-owned shared controls, module-owned
+  keyboard helpers, module-owned runtime components, module-owned runtime
+  helpers, module adapters, module-local tasks/types, module-local visual
+  assets, and module-local `Piano-chill.mp3`.
+- Root alias imports still exist inside the broader portable package for Memory
+  Match. They are outside this Word Builder Farm transfer audit and should be
+  handled in 13Z.
+
+Adapter dependency findings:
+- `/skills/src/modules/skills/lib/adapters/progressAdapter.ts` still imports
+  `@/lib/gaming/progress`.
+- `/skills/src/modules/skills/lib/adapters/soundAdapter.ts` still imports
+  `@/lib/gaming/soundEffects`.
+- These are acceptable platform adapter dependencies for this isolated project,
+  but a target project must provide equivalent `src/core/*` services or replace
+  adapter internals with approved module-local localStorage/no-op fallbacks.
+
+Runtime dependency findings:
+- Runtime helpers/types under `/skills/src/modules/skills/lib/runtime` are
+  module-local.
+- `SkillsRuntimeDebugPanel` is module-local.
+- `SkillsGameRuntimeShell` still imports Healthy Play from
+  `@/components/healthy-play/*`.
+- Healthy Play is a platform adapter dependency. A target project must provide
+  this through `src/core/*`/platform UI or an explicitly scoped module fallback.
+
+Asset dependency findings:
+- Required Word Builder Farm assets are present in the portable package:
+  `background.png`, `banner.png`, `empty.png`, `seed.png`, `sprout.png`,
+  `leaf.png`, `bud.png`, and `bloom.png`.
+- Required audio is present at
+  `/skills/src/modules/skills/assets/audio/Piano-chill.mp3`.
+- Added `/skills/src/modules/skills/types/audio-assets.d.ts` so the MP3 import
+  declaration travels with the module package.
+
+Route wrapper requirement:
+- `/skills/src/modules/skills` is source code/assets only and does not create a
+  live Next.js route by itself.
+- A target project still needs a thin root app route wrapper, for example
+  `/app/skills/word-builder-farm/page.tsx`.
+- This is expected and not a transfer blocker.
+
+Transfer-readiness classification:
+- B. Transferable with required platform adapter stubs.
+- It is not fully transferable with only route-wrapper setup because progress,
+  sound, and Healthy Play still depend on root/platform services.
+- It is not blocked by Word Builder Farm game imports or assets.
+
+Validation:
+- `cmd /c npm run lint` passed with existing warnings.
+- `cmd /c npm run build` passed.
+- `cmd /c npx tsc --noEmit --pretty false` passed.
+
+13Z proceed decision:
+- 13Z should proceed, with one added focus: close Memory Match imports and run a
+  first-two-build audit that records the shared platform adapter requirements
+  for progress, sound, and Healthy Play.
+
+Exact resume instruction:
+Resume with Implementation Checkpoint 13Z only if explicitly approved. Read `/skills/src/modules/skills/docs/skills-development-framework.md`, `/skills/README.md`, `/skills/src/modules/skills/docs/games/word-builder-farm/word-builder-farm-migration-readiness.md`, `/skills/src/modules/skills/components/games/memory-match`, `/skills/src/modules/skills/components/games/word-builder-farm`, `/skills/src/modules/skills/lib/adapters`, `/skills/src/modules/skills/components/runtime`, `/app/skills/memory-match/page.tsx`, `/app/skills/word-builder-farm/page.tsx`, `/app/gaming/memory-match/page.tsx`, `/app/gaming/word-builder-farm/page.tsx`, `/docs/skills-games/integration/runtime-pilot-index.md`, and this notes file. Focus on Memory Match closed-module import finalization and first-two-build closure audit only unless otherwise scoped; preserve `/skills/memory-match`, `/skills/word-builder-farm`, `/gaming/memory-match`, and `/gaming/word-builder-farm`; document shared platform adapter requirements for progress, sound, and Healthy Play; do not expand content, redesign UI, add routes, add per-event sound effects, create API routes, Supabase migrations, dashboards, assignment behavior, shared runtime behavior changes, scoring behavior changes, or SessionTracker mounting unless explicitly approved.
+
+## Implementation Checkpoint 13Z - Memory Match Closed-Module Import Finalization + First-Two-Build Closure Audit
+
+Status: Complete.
+
+Scope guard:
+- Memory Match import/path closure and first-two-build closure documentation.
+- Preserved `/skills/memory-match`, `/gaming/memory-match`,
+  `/skills/word-builder-farm`, and `/gaming/word-builder-farm`.
+- No UI redesign, content expansion, gameplay change, new routes, API routes,
+  Supabase, dashboards, assignment behavior, per-event sounds, SessionTracker,
+  or lint-warning cleanup.
+
+Files changed:
+- `/skills/src/modules/skills/components/games/memory-match/MemoryMatchGame.tsx`
+- `/skills/src/modules/skills/docs/games/memory-match/memory-match-migration-readiness.md`
+- `/skills/src/modules/skills/docs/first-two-builds-closure-audit.md`
+- `/skills/src/modules/skills/docs/games/word-builder-farm/word-builder-farm-migration-readiness.md`
+- `/skills/README.md`
+- `/skills/src/modules/skills/docs/skills-development-framework.md`
+- `/docs/skills-games/integration/runtime-pilot-index.md`
+- `/docs/skills-games/integration/skills-games-integration-plan-notes.md`
+- `/docs/skills-games/integration/portable-skills-module-strategy.md`
+
+Memory Match root import findings before:
+- `@/components/gaming/GradeSelector`
+- `@/components/gaming/shared/GameControlRow`
+- `@/components/gaming/shared/GameTopBar`
+- `@/components/skills/runtime/SkillsGameRuntimeShell`
+- `@/components/skills/runtime/SkillsRuntimeDebugPanel`
+- `@/lib/gaming/progress`
+- `@/lib/gaming/soundEffects`
+- `@/lib/skills/runtime/*`
+- `@/lib/skills/content/*`
+- `@/assets/skills/memory-match/background.png`
+- `@/skills/src/modules/skills/assets/audio/Piano-chill.mp3`
+
+Memory Match imports rewritten:
+- shared controls -> `../../shared/*`
+- runtime components -> `../../runtime/*`
+- progress/sound usage -> `../../../lib/adapters/*`
+- runtime helpers/types -> `../../../lib/runtime/*`
+- content/category/deck helpers -> `../../../lib/content/*`
+- background image -> `../../../assets/memory-match/background.png`
+- background music -> `../../../assets/audio/Piano-chill.mp3`
+
+Memory Match root import findings after:
+- The portable Memory Match game no longer imports direct root aliases.
+- Remaining external dependencies are shared platform adapter seams:
+  `progressAdapter.ts`, `soundAdapter.ts`, and `SkillsGameRuntimeShell.tsx`.
+
+Shared adapter dependency summary:
+- `progressAdapter.ts` still points to `@/lib/gaming/progress`.
+- `soundAdapter.ts` still points to `@/lib/gaming/soundEffects`.
+- `SkillsGameRuntimeShell.tsx` still points to
+  `@/components/healthy-play/*`.
+- Target main project should provide these through `src/core/progress`,
+  `src/core/audio`, and `src/core/healthy-play`, with future support from
+  `src/core/feature-flags`, `src/core/auth`, and `src/core/analytics`.
+
+First-two-build closure audit:
+- Created
+  `/skills/src/modules/skills/docs/first-two-builds-closure-audit.md`.
+- Memory Match classification: transferable with required platform adapter
+  stubs.
+- Word Builder Farm classification: transferable with required platform adapter
+  stubs.
+- Both builds remain local-only with no API/Supabase/dashboard/assignment
+  behavior.
+
+Validation:
+- `cmd /c npm run lint` passed with existing warnings.
+- `cmd /c npm run build` passed.
+- `cmd /c npx tsc --noEmit --pretty false` passed.
+
+Route smoke:
+- Build output includes `/skills/memory-match`.
+- Build output includes `/gaming/memory-match`.
+- Build output includes `/skills/word-builder-farm`.
+- Build output includes `/gaming/word-builder-farm`.
+- Manual gameplay smoke remains recommended after route-level closure because
+  13Z intentionally avoided gameplay changes.
+
+Recommended next implementation checkpoint:
+- Implementation Checkpoint 14A - next approved game packet using the improved
+  combined flow. Recommended candidate: Code Keys Workshop if keyboard/input
+  parity is the priority, or Target Tracker Adventure if pointer/click polish is
+  the priority.
+
+Exact resume instruction:
+Resume with Implementation Checkpoint 14A only if explicitly approved. Use `/skills/src/modules/skills/docs/skills-development-framework.md`, `/skills/src/modules/skills/docs/first-two-builds-closure-audit.md`, `/skills/README.md`, `/docs/skills-games/integration/runtime-pilot-index.md`, and this notes file as the baseline. Select one approved game only; preserve existing `/skills/memory-match`, `/skills/word-builder-farm`, `/gaming/memory-match`, and `/gaming/word-builder-farm`; do not expand content, redesign unrelated games, add per-event sounds, create API routes, Supabase migrations, dashboards, assignment behavior, shared runtime behavior changes, scoring behavior changes, or SessionTracker mounting unless explicitly approved.
+
+## Implementation Checkpoint 13J.4 - Word Builder Farm Letter Slot Error Highlight
+
+Status: Complete.
+
+Scope guard:
+- Word Builder Farm only.
+- Focused on the portable `/skills/word-builder-farm` route.
+- `/gaming/word-builder-farm` preserved as compatibility.
+- Letter slot visual feedback only.
+- No scoring changes, task-bank expansion, route changes, per-event sound
+  effects, API routes, Supabase, dashboards, assignment behavior,
+  SessionTracker, or lint-warning cleanup.
+
+Files changed:
+- `/skills/src/modules/skills/components/games/word-builder-farm/WordBuilderFarmGame.tsx`
+- `/skills/src/modules/skills/docs/games/word-builder-farm/word-builder-farm-migration-readiness.md`
+- `/docs/skills-games/integration/runtime-pilot-index.md`
+- `/docs/skills-games/integration/skills-games-integration-plan-notes.md`
+
+Slot comparison behavior:
+- Each letter slot compares `input[index]` to `task.answer[index]`.
+- Comparison is case-insensitive, matching the existing normalized answer
+  behavior.
+- Empty future slots are not treated as errors.
+- Correct typed slots remain neutral/friendly.
+- Typed mismatches are highlighted visually.
+
+Visual and accessibility behavior:
+- Wrong typed letters use a rose border, light rose background, dark rose text,
+  and a subtle ring.
+- Each slot has a `title` and `aria-label`.
+- Wrong slot labels include the typed character and say a different letter is
+  expected without revealing the correct answer.
+- No live announcement is added on every keystroke.
+
+Behavior preserved:
+- Typing a wrong letter does not count an attempt.
+- Exact correct full answer still auto-submits.
+- Submitted incorrect answer path still works through Enter/manual submission.
+- Feedback remains supportive and stale feedback clearing is preserved.
+- `/skills/word-builder-farm` and `/gaming/word-builder-farm` routes remain.
+- No hydration mismatch behavior was reintroduced.
+- 5-task auto-complete, manual End Round, Pause/Resume, summary, runtime
+  preview, `previewOnly: true`, `word_builder_farm`, `completionType`
+  metadata, and Piano-chill background music behavior are preserved.
+
+Validation:
+- `cmd /c npm run lint` passed non-interactively with existing warnings.
+- `cmd /c npm run build` passed.
+- `cmd /c npx tsc --noEmit --pretty false` passed.
+- Build output includes both `/skills/word-builder-farm` and
+  `/gaming/word-builder-farm`.
+
+Route smoke:
+- Local HTTP smoke returned `200` for `/skills/word-builder-farm`.
+- Local HTTP smoke returned `200` for `/gaming/word-builder-farm`.
+- Headless browser smoke loaded `/skills/word-builder-farm`, typed a correct
+  first letter and intentionally wrong second letter for the active random task,
+  and confirmed only the second slot had the rose error styling while empty
+  future slots stayed neutral.
+- The temporary dev server was stopped after the smoke attempt.
+
+Recommended next implementation checkpoint:
+- Implementation Checkpoint 13K - Word Builder Farm final two-route QA/status
+  pass. Verify `/skills` final polish, `/gaming` compatibility, letter-slot
+  error highlighting, growth progression, keyboard behavior, background music,
+  runtime preview metadata, and no forbidden network traffic.
+
+Exact resume instruction:
+Resume with Implementation Checkpoint 13K only if explicitly approved. Read `/skills/src/modules/skills/docs/games/word-builder-farm/word-builder-farm-migration-readiness.md`, `/app/skills/word-builder-farm/page.tsx`, `/skills/src/modules/skills/components/games/word-builder-farm/WordBuilderFarmGame.tsx`, `/skills/src/modules/skills/components/games/word-builder-farm/tasks.ts`, `/skills/src/modules/skills/assets/word-builder-farm`, `/components/gaming/word-builder-farm/WordBuilderFarmGame.tsx`, `/docs/skills-games/integration/runtime-pilot-index.md`, and this notes file. Focus on QA/status only unless otherwise scoped; preserve `/skills/word-builder-farm` and `/gaming/word-builder-farm`; do not expand content, redesign other games, add per-event sound effects, create API routes, Supabase migrations, dashboards, assignment behavior, route migration, shared runtime behavior changes, scoring behavior changes, or SessionTracker mounting unless explicitly approved.
+
+## Implementation Checkpoint 13J.3 - Word Builder Farm Final Visual Alignment + Layout Compression
+
+Status: Complete.
+
+Scope guard:
+- Word Builder Farm only.
+- Focused on the portable `/skills/word-builder-farm` route.
+- `/gaming/word-builder-farm` preserved as compatibility.
+- No task-bank expansion, new gameplay mechanics, per-event sound effects, API
+  routes, Supabase, dashboards, assignment behavior, SessionTracker, or
+  lint-warning cleanup.
+
+Files changed:
+- `/skills/src/modules/skills/components/games/word-builder-farm/WordBuilderFarmGame.tsx`
+- `/skills/src/modules/skills/assets/word-builder-farm/empty.png`
+- `/skills/src/modules/skills/assets/word-builder-farm/banner.png`
+- `/skills/src/modules/skills/assets/word-builder-farm/addl_assets/*`
+- `/skills/src/modules/skills/docs/games/word-builder-farm/word-builder-farm-migration-readiness.md`
+- `/docs/skills-games/integration/runtime-pilot-index.md`
+- `/docs/skills-games/integration/skills-games-integration-plan-notes.md`
+
+Assets found and used:
+- Found root `empty.png` and copied it to the portable asset package.
+- Found root `banner.png` and copied it to the portable asset package.
+- Found root `addl_assets` and copied its duplicate growth-stage assets into
+  the portable package.
+- Used `empty.png` for all uncompleted/future growth stages.
+- Used `banner.png` in the game-panel header.
+- Continued using `seed.png`, `sprout.png`, `leaf.png`, `bud.png`, and
+  `bloom.png` for completed stages.
+
+Layout compression and visual alignment:
+- Narrowed the main `/skills` play area so the farm background remains visible
+  around the sides.
+- Replaced the text-heavy header with the provided banner asset plus compact
+  progress.
+- Kept controls high in the game panel.
+- Changed the growth row to a responsive grid that lets five planters distribute
+  across the desktop/tablet play area and wrap compactly on mobile.
+- Narrowed the keyboard/coach section so the keyboard does not dominate desktop
+  layout.
+- Kept the `Word Clue` label from 13J.2.
+
+Keyboard Guide behavior:
+- Mobile/narrow screen round start still hides the Keyboard Guide by default.
+- Desktop/tablet ready state now restores the Keyboard Guide for all grades,
+  including 3rd, 4th, and 5th.
+
+Control icons:
+- Sound control now uses escaped Unicode speaker icons.
+- Motion control now uses escaped Unicode motion-state icons.
+- Keyboard Guide control now uses an escaped Unicode keyboard icon.
+- No new icon library or package was added.
+
+Image warning fix:
+- Growth images now render inside fixed-size wrappers with `fill` and
+  `objectFit: contain`.
+- This avoids changing only width or height on the Next Image element.
+
+Behavior preserved:
+- `/skills/word-builder-farm` and `/gaming/word-builder-farm` routes remain.
+- No hydration mismatch behavior was reintroduced.
+- Start focus, Resume focus, new-task focus, exact-answer auto-submit,
+  incorrect-answer retry feedback, 5-task auto-complete, manual End Round,
+  Pause/Resume, summary, runtime preview, `previewOnly: true`,
+  `word_builder_farm`, `completionType` metadata, and Piano-chill background
+  music behavior are preserved.
+
+Validation:
+- `cmd /c npm run lint` passed non-interactively with existing warnings.
+- `cmd /c npm run build` passed.
+- `cmd /c npx tsc --noEmit --pretty false` passed.
+- Build output includes both `/skills/word-builder-farm` and
+  `/gaming/word-builder-farm`.
+
+Route smoke:
+- Local HTTP smoke returned `200` for `/skills/word-builder-farm`.
+- Local HTTP smoke returned `200` for `/gaming/word-builder-farm`.
+- Headless browser smoke loaded both routes and observed zero hydration or
+  Next Image aspect-ratio console warnings.
+- The temporary dev server was stopped after the smoke attempt.
+- Manual browser QA should verify final visual alignment, desktop/mobile
+  Keyboard Guide defaults, absence of Next Image warnings, and no forbidden
+  network traffic before closing product polish.
+
+Recommended next implementation checkpoint:
+- Implementation Checkpoint 13K - Word Builder Farm final two-route QA/status
+  pass. Verify `/skills` visual polish, `/gaming` compatibility, growth
+  progression, keyboard default behavior, image warning cleanup, background
+  music behavior, runtime preview metadata, and no forbidden network traffic.
+
+Exact resume instruction:
+Resume with Implementation Checkpoint 13K only if explicitly approved. Read `/skills/src/modules/skills/docs/games/word-builder-farm/word-builder-farm-migration-readiness.md`, `/app/skills/word-builder-farm/page.tsx`, `/skills/src/modules/skills/components/games/word-builder-farm/WordBuilderFarmGame.tsx`, `/skills/src/modules/skills/components/games/word-builder-farm/tasks.ts`, `/skills/src/modules/skills/assets/word-builder-farm`, `/components/gaming/word-builder-farm/WordBuilderFarmGame.tsx`, `/docs/skills-games/integration/runtime-pilot-index.md`, and this notes file. Focus on QA/status only unless otherwise scoped; preserve `/skills/word-builder-farm` and `/gaming/word-builder-farm`; do not expand content, redesign other games, add per-event sound effects, create API routes, Supabase migrations, dashboards, assignment behavior, route migration, shared runtime behavior changes, or SessionTracker mounting unless explicitly approved.
+
+## Implementation Checkpoint 13J.2 - Word Builder Farm Final UX Compression + Growth State Polish
+
+Status: Complete.
+
+Scope guard:
+- Word Builder Farm only.
+- Focused on the portable `/skills/word-builder-farm` route.
+- `/gaming/word-builder-farm` preserved as compatibility.
+- No content expansion, new assets, per-event sound effects, API routes,
+  Supabase, dashboards, assignment behavior, SessionTracker, or lint-warning
+  cleanup.
+
+Files changed:
+- `/skills/src/modules/skills/components/games/word-builder-farm/WordBuilderFarmGame.tsx`
+- `/skills/src/modules/skills/docs/games/word-builder-farm/word-builder-farm-migration-readiness.md`
+- `/docs/skills-games/integration/runtime-pilot-index.md`
+- `/docs/skills-games/integration/skills-games-integration-plan-notes.md`
+
+Growth-state correction:
+- At `0/5`, all stages now show `farm-bed.png`; no seed/sprout/leaf/bud/bloom
+  growth image appears before a correct answer.
+- After the first correct word, Stage 1 shows `seed.png`.
+- Subsequent completed stages progress through `sprout.png`, `leaf.png`,
+  `bud.png`, and `bloom.png`.
+- The next stage is highlighted while still showing the empty farm bed.
+
+Mobile Keyboard Guide behavior:
+- Starting a round on a narrow/mobile screen now hides the Keyboard Guide by
+  default.
+- The Show/Hide Keyboard Guide button remains available and continues to
+  control the guide manually.
+- Desktop/tablet grade-based default behavior is preserved.
+
+Layout compression and controls:
+- Moved the control row into the top of the gameplay panel so Start,
+  Pause/Resume, End Round, Mute/Unmute, Reduce Motion, and Show/Hide Keyboard
+  Guide are easier to reach.
+- Removed the separate lower control panel.
+- Tightened vertical spacing around the game header, task card, answer input,
+  letter slots, growth row, and Round Goals.
+- Removed one repeated Round Goals instruction line to reduce scrolling.
+
+Label cleanup:
+- Replaced the visible `Prompt` label with `Word Clue`.
+- The existing `Clue: ...` line remains unchanged.
+
+Behavior preserved:
+- `/skills/word-builder-farm` and `/gaming/word-builder-farm` routes remain.
+- No hydration mismatch behavior was reintroduced.
+- Start focus, Resume focus, new-task focus, exact-answer auto-submit,
+  incorrect-answer retry feedback, 5-task auto-complete, manual End Round,
+  Pause/Resume, summary, runtime preview, `previewOnly: true`,
+  `word_builder_farm`, `completionType` metadata, and Piano-chill background
+  music behavior are preserved.
+
+Validation:
+- `cmd /c npm run lint` passed non-interactively with existing warnings.
+- `cmd /c npm run build` passed.
+- `cmd /c npx tsc --noEmit --pretty false` passed.
+- Build output includes both `/skills/word-builder-farm` and
+  `/gaming/word-builder-farm`.
+
+Route smoke:
+- Local HTTP smoke returned `200` for `/skills/word-builder-farm`.
+- Local HTTP smoke returned `200` for `/gaming/word-builder-farm`.
+- The temporary dev server was stopped after the smoke attempt.
+- Manual browser QA should verify the 0/5 empty state, mobile Keyboard Guide
+  start behavior, compact control placement, and final layout feel before
+  closing product polish.
+
+Recommended next implementation checkpoint:
+- Implementation Checkpoint 13K - Word Builder Farm final two-route QA/status
+  pass. Verify the growth-state progression, compact controls, mobile Keyboard
+  Guide default, no hydration mismatch, background music behavior, runtime
+  preview metadata, and no forbidden network traffic.
+
+Exact resume instruction:
+Resume with Implementation Checkpoint 13K only if explicitly approved. Read `/skills/src/modules/skills/docs/games/word-builder-farm/word-builder-farm-migration-readiness.md`, `/app/skills/word-builder-farm/page.tsx`, `/skills/src/modules/skills/components/games/word-builder-farm/WordBuilderFarmGame.tsx`, `/skills/src/modules/skills/components/games/word-builder-farm/tasks.ts`, `/skills/src/modules/skills/assets/word-builder-farm`, `/components/gaming/word-builder-farm/WordBuilderFarmGame.tsx`, `/docs/skills-games/integration/runtime-pilot-index.md`, and this notes file. Focus on QA/status only unless otherwise scoped; preserve `/skills/word-builder-farm` and `/gaming/word-builder-farm`; do not expand content, redesign other games, add per-event sound effects, create API routes, Supabase migrations, dashboards, assignment behavior, route migration, shared runtime behavior changes, or SessionTracker mounting unless explicitly approved.

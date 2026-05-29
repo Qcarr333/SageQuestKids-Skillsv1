@@ -1,6 +1,6 @@
 'use client';
 
-import type { SkillPayloadPreview } from '@/lib/skills/runtime/skillsRuntimeTypes';
+import type { SkillPayloadPreview } from '../../lib/runtime/skillsRuntimeTypes';
 
 type SkillsRuntimeDebugPanelProps = {
   preview: SkillPayloadPreview;

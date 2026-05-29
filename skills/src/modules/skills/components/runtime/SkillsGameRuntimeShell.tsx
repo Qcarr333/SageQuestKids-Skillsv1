@@ -10,10 +10,10 @@ import {
 } from 'react';
 import { HealthyPlayProvider } from '@/components/healthy-play/HealthyPlayProvider';
 import { useHealthyPlay } from '@/components/healthy-play/useHealthyPlay';
-import { requireSkillGameRegistryEntry } from '@/lib/skills/runtime/skillsGameRegistry';
-import { createSkillPayloadPreview } from '@/lib/skills/runtime/skillsPayloadPreview';
-import { createSkillRoundResult } from '@/lib/skills/runtime/skillsRoundResultAdapter';
-import { createSkillRuntimeId } from '@/lib/skills/runtime/skillsRuntimeSession';
+import { requireSkillGameRegistryEntry } from '../../lib/runtime/skillsGameRegistry';
+import { createSkillPayloadPreview } from '../../lib/runtime/skillsPayloadPreview';
+import { createSkillRoundResult } from '../../lib/runtime/skillsRoundResultAdapter';
+import { createSkillRuntimeId } from '../../lib/runtime/skillsRuntimeSession';
 import type {
   SkillGameKey,
   SkillGameRegistryEntry,
@@ -21,7 +21,7 @@ import type {
   SkillRoundResult,
   SkillRoundResultInput,
   SkillRoundResultMetadata,
-} from '@/lib/skills/runtime/skillsRuntimeTypes';
+} from '../../lib/runtime/skillsRuntimeTypes';
 import type {
   HealthyPlayAccessibilitySettings,
   HealthyPlaySoundPreference,

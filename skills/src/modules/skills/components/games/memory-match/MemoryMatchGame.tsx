@@ -2,28 +2,28 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { GradeSelector } from '@/components/gaming/GradeSelector';
-import { GameControlRow } from '@/components/gaming/shared/GameControlRow';
-import { GameTopBar } from '@/components/gaming/shared/GameTopBar';
-import { SkillsGameRuntimeShell, useSkillsGameRuntime } from '@/components/skills/runtime/SkillsGameRuntimeShell';
-import { SkillsRuntimeDebugPanel } from '@/components/skills/runtime/SkillsRuntimeDebugPanel';
-import { calculateLevelFromXP, getUserGameProgress, saveUserGameProgress } from '@/lib/gaming/progress';
-import { playCompleteSound, playCorrectSound, playTryAgainSound } from '@/lib/gaming/soundEffects';
-import { logSkillPayloadPreview } from '@/lib/skills/runtime/skillsPayloadPreview';
-import memoryMatchBackground from '@/assets/skills/memory-match/background.png';
-import pianoChillMusic from '@/skills/src/modules/skills/assets/audio/Piano-chill.mp3';
+import { GradeSelector } from '../../shared/GradeSelector';
+import { GameControlRow } from '../../shared/GameControlRow';
+import { GameTopBar } from '../../shared/GameTopBar';
+import { SkillsGameRuntimeShell, useSkillsGameRuntime } from '../../runtime/SkillsGameRuntimeShell';
+import { SkillsRuntimeDebugPanel } from '../../runtime/SkillsRuntimeDebugPanel';
+import { calculateLevelFromXP, getUserGameProgress, saveUserGameProgress } from '../../../lib/adapters/progressAdapter';
+import { playCompleteSound, playCorrectSound, playTryAgainSound } from '../../../lib/adapters/soundAdapter';
+import { logSkillPayloadPreview } from '../../../lib/runtime/skillsPayloadPreview';
+import memoryMatchBackground from '../../../assets/memory-match/background.png';
+import pianoChillMusic from '../../../assets/audio/Piano-chill.mp3';
 import type {
   SkillDifficulty,
   SkillPayloadPreview,
   SkillRoundResultMetadata,
-} from '@/lib/skills/runtime/skillsRuntimeTypes';
+} from '../../../lib/runtime/skillsRuntimeTypes';
 import {
   createMemoryMatchDeckPreview,
   getMemoryMatchCategory,
   getStandardMemoryMatchCategories,
-} from '@/lib/skills/content/memory-match';
-import type { MemoryMatchCategoryConfig } from '@/lib/skills/content/memory-match';
-import type { SkillContentItem, SkillGradeLevel } from '@/lib/skills/content';
+} from '../../../lib/content/memory-match';
+import type { MemoryMatchCategoryConfig } from '../../../lib/content/memory-match';
+import type { SkillContentItem, SkillGradeLevel } from '../../../lib/content';
 import { MatchCard, MemoryGrade } from './types';
 import { RoundSummary } from './RoundSummary';
 
@@ -36,7 +36,7 @@ const MEMORY_MATCH_CARD_TRANSITION =
   'transition-[border-color,box-shadow,transform,background-color] duration-200';
 const MEMORY_MATCH_MUSIC_VOLUME = 0.18;
 const memoryMatchBackgroundStyle = {
-  backgroundImage: `linear-gradient(180deg, rgba(255, 252, 240, 0.86), rgba(209, 248, 243, 0.72)), url(${memoryMatchBackground.src})`,
+  backgroundImage: `linear-gradient(180deg, rgba(255, 252, 240, 0.25), rgba(209, 248, 243, 0.25)), url(${memoryMatchBackground.src})`,
   backgroundSize: 'cover',
   backgroundPosition: 'center top',
 } satisfies CSSProperties;
